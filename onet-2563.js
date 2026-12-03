@@ -36,7 +36,7 @@ function showQuestion(){
  $('progressBar').style.width=(count/BANK.length*100).toFixed(1)+'%';
  $('questionNo').textContent='ข้อ '+q.n+' / '+BANK.length;
  $('questionTopic').textContent=TOPICS[q.t]||q.t;
- $('questionPage').textContent='เอกสาร หน้า '+pageOf(q.n)+'/14';
+ $('questionPage').textContent='เอกสาร หน้า '+pageOf(q.n)+'/19';
  $('questionText').textContent=q.q;
  const fig=$('questionFigure');fig.replaceChildren();fig.hidden=!(q.fig||window.KRUWI_ONET_2563_FIGURES?.[q.n]);
  if(q.fig||window.KRUWI_ONET_2563_FIGURES?.[q.n]){const diagram=window.KRUWI_ONET_2563_FIGURES?.[q.n];if(diagram){const area=document.createElement('div');area.className='figure-diagram';area.innerHTML=diagram;fig.append(area)}if(q.n===30){const p=document.createElement('pre');p.textContent=q.fig;fig.append(p)}else if(q.fig){const b=document.createElement('b');b.textContent='ข้อมูลประกอบโจทย์';const t=document.createElement('div');t.textContent=q.fig;fig.append(b,t)}}
