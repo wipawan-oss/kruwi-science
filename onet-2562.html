@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1933">
+<meta name="description" content="ติวข้อสอบ O-NET วิทยาศาสตร์ ม.3 ปีการศึกษา 2562 จากเอกสารประกอบการติวที่ครูแนบ พร้อมตรวจคำตอบและวิเคราะห์คะแนน">
+<meta name="robots" content="index,follow">
+<title>ข้อสอบ O-NET วิทยาศาสตร์ ม.3 ปี 2562 | ครูวิ สอนวิทย์</title>
+<link rel="icon" href="logo-emblem.webp" type="image/webp">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="onet-2562.css">
+<script defer src="onet-2562-bank.js"></script>
+
+<script defer src="onet-2562.js"></script>
+</head><body>
+<header class="topbar">
+ <div class="wrap topbar-inner">
+  <a class="logo" href="index.html#onet" aria-label="กลับหน้าหลัก"><img src="logo-emblem.webp" width="52" height="52" alt=""><span><b>ครูวิ สอนวิทย์</b><small>KRU WI SCIENCE LAB</small></span></a>
+  <a class="toplink" href="index.html#onet">← กลับห้องติว O-NET</a>
+ </div>
+</header>
+<main class="wrap">
+<section class="intro">
+ <div class="eyebrow">📘 O-NET ARCHIVE / M.3 SCIENCE · 2562</div>
+ <h1>ข้อสอบ O-NET <em>วิทยาศาสตร์ ม.3</em><br>ปีการศึกษา 2562</h1>
+ <p>จากเอกสารประกอบการติวที่ครูแนบ (สอบกุมภาพันธ์ 2563) ฝึกทำครบ 44 ข้อ พร้อมเฉลยและวิเคราะห์คะแนน โดยแยกข้อที่ต้องตรวจทานต้นฉบับออกจากการคิดคะแนน</p>
+ <div class="chips"><span>📚 44 ข้อ</span><span>🧠 4 สาระ</span><span>🔎 ข้อ 41–44 แบบใช่/ไม่ใช่</span><span>🛡️ ข้อผิดพลาดไม่คิดคะแนน</span></div>
+</section>
+<section class="caution"><strong>ข้อควรทราบ:</strong> ไฟล์ที่แนบเป็นข้อสอบ 44 ข้อ แต่ไม่รวมเฉลยทางการ โหมดนี้ใช้คำตอบแนวทางที่จัดทำเพื่อการฝึกและไม่คิดคะแนน 5 ข้อที่ยังตรวจคำตอบไม่ครบ (10, 22, 36, 37, 39) ผลคะแนนจึงไม่ใช่ผลสอบทางการ ข้อที่อ้างภาพประกอบให้เปิด PDF ในส่วนข้างล่าง</section>
+<section id="setup" class="panel start-panel">
+ <div class="panel-tag">เลือกวิธีติว</div>
+ <h2>พร้อมฝึกทำข้อสอบหรือยัง?</h2>
+ <div class="modegrid">
+  <button type="button" class="mode active" data-mode="practice" aria-pressed="true"><span class="bigicon">📖</span><b>โหมดฝึกทีละข้อ</b><small>ตอบแล้วดูเฉลยได้ทันที ไม่จำกัดเวลา</small></button>
+  <button type="button" class="mode" data-mode="mock" aria-pressed="false"><span class="bigicon">⏱️</span><b>โหมดจำลองสอบ</b><small>44 ข้อ ใน 75 นาที (เวลาเพื่อการฝึก)</small></button>
+ </div>
+ <p id="savedHint" class="hint" role="status"></p>
+ <button id="startBtn" type="button" class="primary">เริ่มทำข้อสอบปี 2562 <span aria-hidden="true">→</span></button>
+ <div class="saved-stats"><span>เคยทำ <b id="attemptCount">0</b> ครั้ง</span><span>คะแนนดีที่สุด <b id="bestScore">—</b></span><span>คะแนนเฉลี่ย <b id="averageScore">—</b></span></div>
+</section>
+<section id="exam" class="exam-shell" hidden>
+ <div class="exam-head"><div><div class="panel-tag">O-NET 2562 · M.3</div><h2 id="examModeLabel">โหมดฝึก</h2></div><div class="timerbox"><small>เวลาคงเหลือ</small><strong id="timer" aria-live="off">ไม่จำกัด</strong></div></div>
+ <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+ <div class="exam-layout">
+  <article class="panel question-card" aria-live="polite">
+   <div class="question-meta"><span id="questionNo">ข้อ 1 / 44</span><span id="questionTopic">วิทยาศาสตร์ชีวภาพ</span><span id="questionPage">หน้า 1</span></div>
+   <h3 id="questionText"></h3>
+   <div id="questionFigure" class="figure" hidden></div>
+   <div id="questionOptions" class="options"></div>
+   <details class="original-pdf"><summary>🔎 ดูภาพและตารางจากเอกสารต้นฉบับ (เปิด PDF)</summary>
+     <p>โจทย์นี้มาจากไฟล์ที่ครูแนบ ส่วนไฟล์แสดงภาพด้านล่างเป็นสำเนาข้อสอบปีเดียวกันที่เผยแพร่สาธารณะ อาจมีลำดับหน้าต่างจากต้นฉบับที่ครูแนบ</p>
+     <iframe loading="lazy" title="ข้อสอบ O-NET วิทยาศาสตร์ ม.3 ปี 2562 ต้นฉบับพร้อมภาพ" src="https://drive.google.com/file/d/1o0CoOPc8Fjyu1DoJiZAT5a69vWQnLN5w/preview" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+     <p><a href="https://drive.google.com/file/d/1o0CoOPc8Fjyu1DoJiZAT5a69vWQnLN5w/view" target="_blank" rel="noopener noreferrer">เปิดเอกสารในแท็บใหม่</a></p>
+   </details>
+   <p id="practiceFeedback" class="feedback" hidden></p>
+   <div class="qcontrols"><button type="button" id="prevBtn" class="ghost">← ข้อก่อนหน้า</button><button type="button" id="nextBtn" class="primary">ข้อถัดไป →</button></div>
+  </article>
+  <aside class="panel navigator"><h3>เลือกหมายเลขข้อ</h3><p class="hint">แตะเลขข้อเพื่อข้ามไปทำข้ออื่น</p><div id="questionGrid" class="question-grid"></div><div class="legend"><span><i class="key answered"></i>ตอบแล้ว</span><span><i class="key review"></i>ไม่คิดคะแนน</span></div><button type="button" class="submit" id="submitBtn">ส่งข้อสอบและดูคะแนน</button><button type="button" class="linklike" id="restartBtn">เริ่มทำใหม่</button></aside>
+ </div>
+</section>
+<section id="results" class="panel results-panel" hidden>
+ <div class="panel-tag">รายงานผลการติว</div>
+ <h2>สรุปผล O-NET ปีการศึกษา 2562</h2>
+ <div class="result-hero"><div class="scorecircle"><span id="scoreNumber">0 / 0</span><small>คะแนนฝึก (ยังไม่ใช่เฉลยทางการ)</small></div><div><strong id="scorePercent">0%</strong><p id="scoreMessage"></p><p id="scoreMeta" class="hint"></p><p class="hint">ข้อที่ยังไม่ได้ยืนยันเฉลยจะไม่รวมในคะแนน และคำตอบที่ทำจะถูกเก็บไว้ในเบราว์เซอร์เครื่องนี้</p></div></div>
+ <h3>วิเคราะห์ตามสาระ</h3><div id="topicStats" class="statsgrid"></div>
+ <h3>ดูเฉลยรายข้อ</h3><div id="reviewList" class="review-list"></div>
+ <div class="qcontrols"><button id="newAttemptBtn" class="primary" type="button">ทำชุดนี้อีกครั้ง</button><button id="printBtn" class="ghost" type="button">🖨️ พิมพ์ผลคะแนน</button><a class="ghost" href="index.html#onet">กลับห้องติว</a></div>
+</section>
+</main>
+<footer><div class="wrap"><a href="index.html">ครูวิ สอนวิทย์</a> · ชุดข้อสอบจากเอกสารที่ครูแนบ · <a href="index.html#onet">กลับไปทำโจทย์ฝึกอีก 48 ข้อ</a></div></footer>
+</body></html>
