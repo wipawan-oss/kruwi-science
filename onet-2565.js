@@ -40,7 +40,7 @@ function showQuestion(){
  $('questionPage').textContent='เอกสาร หน้า '+pageOf(q.n)+'/14';
  $('questionText').textContent=q.q;
  const fig=$('questionFigure');fig.replaceChildren();fig.hidden=!q.fig;
- if(q.fig){if(q.n===30){const p=document.createElement('pre');p.textContent=q.fig;fig.append(p)}else{const b=document.createElement('b');b.textContent='คำอธิบายภาพประกอบจากต้นฉบับ';const t=document.createElement('div');t.textContent=q.fig;fig.append(b,t)}}
+ if(q.fig){const diagram=window.KRUWI_ONET_2565_FIGURES?.[q.n];if(diagram){const area=document.createElement('div');area.className='figure-diagram';area.innerHTML=diagram;fig.append(area)}if(q.n===30){const p=document.createElement('pre');p.textContent=q.fig;fig.append(p)}else{const b=document.createElement('b');b.textContent='คำอธิบายภาพประกอบจากต้นฉบับ';const t=document.createElement('div');t.textContent=q.fig;fig.append(b,t)}}
  const container=$('questionOptions');container.replaceChildren();
  if(q.parts){
   q.parts.forEach((item,pi)=>{
@@ -99,7 +99,7 @@ function openExam(){
  $('examModeLabel').textContent=session.mode==='mock'?'จำลองสนามสอบ 60 นาที':'ฝึกพร้อมเฉลยทันที';
  $('timer').textContent=session.mode==='mock'?'60:00':'ไม่จำกัด';
  stopTimer();
- if(session.mode==='mock'){tick();timerHandle=setInterval(tick,1000)}
+ if(session.mode==='mock'){tick();if(session)timerHandle=setInterval(tick,1000)}
  showQuestion();
 }
 function start(){
