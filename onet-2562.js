@@ -157,7 +157,7 @@ function showResults(record){
  $('scoreMeta').textContent=dateLabel(record.at)+' · '+(record.mode==='mock'?'โหมดจำลองสอบ':'โหมดฝึก')+' · ใช้เวลา '+Math.round(record.elapsed/60)+' นาที · มี '+BANK.filter(q=>q.review).length+' ข้อไม่คิดคะแนน';
  const stats=$('topicStats');stats.replaceChildren();
  for(const [key,label] of Object.entries(TOPICS)){
-  const x=record.by[key],box=txt('div','', 'statbox');
+  const x=record.by[key];if(!x||x.total===0)continue;const box=txt('div','', 'statbox');
   const heading=txt('span',label);const count=txt('b',x.score+'/'+x.total);
   const bar=txt('div','','bar'),fill=txt('span','');
   fill.style.width=x.total?Math.round(x.score/x.total*100)+'%':'0%';bar.append(fill);box.append(heading,count,bar);stats.append(box);
