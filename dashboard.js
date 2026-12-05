@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const $ = id => document.getElementById(id);
- const labelPages = {'home':'หน้าแรก / บทเรียน','onet-practice':'คลังโจทย์ O-NET','onet-2561':'O-NET ปี 2561','onet-2562':'O-NET ปี 2562','onet-2563':'O-NET ปี 2563','onet-2565':'O-NET ปี 2565','teacher-tools':'เครื่องมือครู'};
+ const labelPages = {'home':'หน้าแรก / บทเรียน','onet-practice':'คลังโจทย์ O-NET','onet-2561':'O-NET ปี 2561','onet-2562':'O-NET ปี 2562','onet-2563':'O-NET ปี 2563','onet-2565':'O-NET ปี 2565','teacher-tools':'เครื่องมือครู','p2-science':'วิทยาศาสตร์ ป.2'};
  const examKeys = ['onet-practice','onet-2561','onet-2562','onet-2563','onet-2565'];
  let signedIn = false, setupMode = false, latest = null;
  const n = value => Number(value) || 0;
