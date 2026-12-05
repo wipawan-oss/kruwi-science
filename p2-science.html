@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c514e">
+<meta name="description" content="ห้องเรียนวิทยาศาสตร์ ป.2 ครูวิ สอนวิทย์ บทเรียนสั้น ๆ 8 เรื่อง แบบฝึกหัด 40 ข้อ ตรวจคำตอบและสะสมดาวสำหรับเด็ก">
+<meta property="og:title" content="วิทย์สนุก ป.2 | ครูวิ สอนวิทย์">
+<meta property="og:description" content="ฝึกวิทยาศาสตร์ ป.2 ทีละบท พร้อมทดลองง่าย ๆ และแบบทดสอบตรวจทันที">
+<title>วิทย์สนุก ป.2 | ครูวิ สอนวิทย์</title>
+<link rel="icon" type="image/webp" href="logo-emblem.webp">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="p2-science.css">
+<script defer src="usage-track.js"></script>
+<script defer src="p2-science-data.js"></script>
+<script defer src="p2-science.js"></script>
+</head>
+<body>
+<header class="header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="กลับเว็บไซต์ครูวิ สอนวิทย์"><img src="logo-horizontal.webp" width="165" height="58" alt="ครูวิ สอนวิทย์"></a>
+    <div class="nav-right"><span class="header-pill">ห้องเรียน ป.2 🧸</span><a class="home-link" href="index.html">← เว็บหลัก</a></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-text">
+      <span class="kicker">✨ KRU WI LITTLE SCIENTISTS</span>
+      <h1 id="heroTitle">วิทย์สนุก <span>ป.2</span></h1>
+      <p>อ่านนิดเดียว • ทดลองสนุก ๆ • ตอบคำถามสะสมดาว เรียนวันละ 10–15 นาทีก็เก่งขึ้นได้!</p>
+      <div class="hero-chips"><span>📚 8 บทเรียน</span><span>📝 40 ข้อฝึก</span><span>🌟 สะสมดาว</span><span>💚 เรียนได้ไม่จำกัด</span></div>
+    </div>
+    <div class="hero-mascot" aria-hidden="true"><div class="orbit one">🌼</div><div class="orbit two">🧪</div><div class="orbit three">🪐</div><span class="mascot-face">👧🏻</span><div class="mascot-banner">นักวิทย์ตัวจิ๋ว!</div></div>
+  </section>
+  <section id="homeView" aria-label="เลือกบทเรียน">
+    <div class="progress-panel">
+      <div class="progress-heading"><div><div class="eyebrow">MY SCIENCE STARS</div><h2>เก่งขึ้นทุกวัน 🌈</h2><p>ความก้าวหน้าจะบันทึกในเบราว์เซอร์เครื่องนี้</p></div><div class="progress-stat"><strong id="progressCount">0 / 8</strong><span>บทเรียนที่ฝึกแล้ว</span></div></div>
+      <div class="progress-track"><div id="overallProgress" class="progress-fill" style="width:0%"></div></div>
+      <div class="progress-details"><span>🌟 ดาวสะสม <strong id="starCount">0</strong> / 24 ดวง</span><span id="progressEncouragement">เริ่มบทแรกกันเลย!</span></div>
+    </div>
+    <div class="section-heading"><div><div class="eyebrow">CHOOSE YOUR MISSION</div><h2>เลือกบทที่อยากเรียน 📖</h2><p>แตะการ์ด เพื่ออ่านบทเรียนและทำแบบฝึก 5 ข้อท้ายบท</p></div></div>
+    <div id="lessonCards" class="lesson-grid"></div>
+    <div class="parent-tip"><span class="tip-icon">💡</span><div><strong>สำหรับคุณพ่อคุณแม่</strong><p>ให้ลูกอ่านเองก่อน ถ้าอ่านยังไม่คล่องให้ช่วยอ่านหรือกดปุ่ม 🔊 ฟังคำถาม แล้วชวนลูกอธิบายเหตุผลหลังตอบ ไม่ต้องรีบทำให้ครบทุกบทในวันเดียว</p></div></div>
+  </section>
+  <section id="lessonView" class="lesson-view" hidden aria-labelledby="lessonTitle">
+    <button class="back-button" type="button" id="lessonBack">← กลับไปเลือกบทเรียน</button>
+    <div class="lesson-detail">
+      <div class="detail-header"><div class="detail-emoji" id="lessonEmoji" aria-hidden="true">🌱</div><div><span class="eyebrow" id="lessonLabel">บทเรียนที่ 1</span><h2 id="lessonTitle">วิทยาศาสตร์ ป.2</h2><p id="lessonIntro"></p></div></div>
+      <div class="learning-points"><h3>🧠 จำง่าย ๆ 3 ข้อ</h3><div id="lessonFacts" class="facts"></div></div>
+      <div class="example-card"><strong>🌟 ตัวอย่างใกล้ตัว</strong><p id="lessonExample"></p></div>
+      <div class="activity-card"><h3 id="activityTitle">🧪 ทดลองที่บ้าน</h3><p id="activityMaterials"></p><ol id="activitySteps"></ol><p id="activitySafety" class="safety-note"></p></div>
+      <div class="detail-buttons"><button id="readLessonBtn" type="button" class="btn soft">🔊 ฟังสรุปบทเรียน</button><button id="startQuizBtn" type="button" class="btn primary">เริ่มตอบคำถาม 5 ข้อ →</button></div>
+    </div>
+  </section>
+  <section id="quizView" class="quiz-view" hidden aria-label="ทำแบบฝึกหัด">
+    <div class="quiz-topline"><button id="quitQuizBtn" type="button" class="back-button">← กลับไปอ่านบทเรียน</button><span id="quizCounter">ข้อ 1 / 5</span></div>
+    <div class="progress-track quiz-track"><div id="quizProgress" class="progress-fill" style="width:0%"></div></div>
+    <div class="quiz-panel">
+      <div class="quiz-heading"><span id="quizLessonLabel" class="eyebrow">แบบฝึกวิทย์ ป.2</span><span class="quiz-stars">⭐ <span id="correctCount">0</span> / 5</span></div>
+      <h2 id="quizQuestion">คำถาม</h2>
+      <button class="speak-button" type="button" id="speakQuestionBtn">🔊 ฟังคำถาม</button>
+      <div id="quizChoices" class="choices" role="group" aria-label="เลือกคำตอบ"></div>
+      <div id="feedbackPanel" class="feedback" hidden role="status" aria-live="polite"><strong id="feedbackTitle"></strong><p id="feedbackText"></p></div>
+      <div class="quiz-footer"><span id="quizHint">เลือกคำตอบที่คิดว่าถูกได้เลย 😊</span><button class="btn primary" id="nextQuestionBtn" type="button" hidden>ข้อต่อไป →</button></div>
+    </div>
+  </section>
+  <section id="resultView" class="result-view" hidden aria-labelledby="resultTitle">
+    <div class="result-card">
+      <div class="result-spark" aria-hidden="true">🎉</div>
+      <div class="eyebrow">MISSION COMPLETE</div>
+      <h2 id="resultTitle">เก่งมาก!</h2>
+      <div id="resultStars" class="result-stars">⭐</div>
+      <div class="score-ring"><strong id="resultScore">0 / 5</strong><span>ตอบถูก</span></div>
+      <p id="resultMessage"></p>
+      <div id="reviewAnswers" class="review-answers" aria-label="เฉลยและเหตุผล"></div>
+      <div class="result-actions"><button id="retryQuizBtn" type="button" class="btn soft">🔁 ฝึกบทนี้อีกครั้ง</button><button id="resultNextBtn" type="button" class="btn primary">ไปบทถัดไป →</button><button id="resultHomeBtn" type="button" class="btn outlined">🏠 เลือกบทเรียน</button></div>
+    </div>
+  </section>
+  <aside class="disclaimer">หมายเหตุ: บทเรียนและข้อฝึกนี้จัดทำเพื่อฝึกที่บ้านโดยอิงหัวข้อวิทยาศาสตร์และเทคโนโลยี ป.2 และไม่ใช่ข้อสอบทางการ กิจกรรมทดลองควรมีผู้ใหญ่ดูแล ไม่มีการบันทึกชื่อหรือข้อมูลส่วนตัวของเด็กบนเซิร์ฟเวอร์</aside>
+</main>
+<footer><div class="wrap footer-inner"><a href="index.html">ครูวิ สอนวิทย์ 💚</a><span>เรียนรู้ทีละนิด • เก่งขึ้นทุกวัน</span></div></footer>
+</body>
+</html>
