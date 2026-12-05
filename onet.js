@@ -36,7 +36,8 @@ function restoreSession(){
   if(!data||data.level!=='m3'||!['practice','mock'].includes(data.mode)||!Array.isArray(data.questions)||data.questions.length<1||data.questions.length>48||!Array.isArray(data.answers)||data.answers.length!==data.questions.length||!Number.isInteger(data.index)||data.index<0||data.index>=data.questions.length||!Number.isFinite(data.started)||data.questions.some(q=>!q||!Array.isArray(q.options)||q.options.length!==4||!Number.isInteger(q.correct)||q.correct<0||q.correct>3||!Object.hasOwn(META,q.topic))){clearSession();return false}
   if(data.answers.some(v=>v!==null&&(!Number.isInteger(v)||v<0||v>3))){clearSession();return false}
   session=data;config.mode=data.mode;config.topic=data.topic;
-  $('#onetSetup').hidden=true;$('#onetTest').hidden=false;$('#onetResult').hidden=true;
+  window.KruWiUsage?.track('exam_start');
+ $('#onetSetup').hidden=true;$('#onetTest').hidden=false;$('#onetResult').hidden=true;
   if(data.mode==='mock'&&(!Number.isFinite(data.deadline)||data.deadline<=Date.now())){finishTest(true);return true}
   renderQuestion();if(data.mode==='mock'){tick();timerID=setInterval(tick,1000)}
   scrollToTest();return true;
@@ -156,6 +157,7 @@ function finishTest(expired){
  let correct=0;const perTopic=Object.fromEntries(allTopics.map(t=>[t,{correct:0,total:0}]));
  s.questions.forEach((q,i)=>{perTopic[q.topic].total++;if(s.answers[i]===q.correct){correct++;perTopic[q.topic].correct++}});
  const record={level:s.level,mode:s.mode,topic:s.topic,score:correct,total:s.questions.length,at:Date.now(),elapsed:Math.max(0,Math.round((Date.now()-s.started)/1000)),breakdown:perTopic,review:s.questions.map((q,i)=>({question:q.question,topic:q.topic,options:q.options,correct:q.correct,answer:s.answers[i],explanation:q.explanation}))};
+ window.KruWiUsage?.track('exam_finish',{percent:Math.round(100*record.score/record.total)});
  addHistory(record);showResult(record,expired);
 }
 function showResult(record,expired=false){
