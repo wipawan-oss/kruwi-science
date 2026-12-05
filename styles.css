@@ -21,3 +21,21 @@ body.dark{--ink:#e9f1fb;--ink-soft:#a8b8cc;--surface:#182944;--bg:#0e1a2e;--line
 @media(max-width:1050px){.brand-logo{width:166px}}
 @media(max-width:800px){.brand-logo{width:156px;max-height:56px}}
 @media(max-width:420px){.brand-logo{width:138px;max-height:51px}}
+
+/* Primary 2 science room spotlight — separate from secondary school/O-NET content */
+@media(min-width:801px){.main-nav{gap:17px}.main-nav .nav-link{font-size:12px}}
+.p2-nav{color:#078568!important;font-weight:800!important}
+.p2-homecall{padding:32px 0 38px;background:var(--bg)}
+.p2-homecall-inner{display:flex;align-items:center;gap:24px;border:2px solid #bfead6;background:linear-gradient(110deg,#dcf8e8,#f3fbe8 72%,#fff2bc);padding:27px 34px;border-radius:25px;box-shadow:0 13px 34px rgba(13,105,75,.07)}
+.p2-homecall-icon{flex:none;display:grid;place-items:center;width:104px;height:104px;border-radius:28px;background:#ffffffa8;font-size:60px;border:1px solid #fff}
+.p2-homecall-content{flex:1;min-width:0}
+.p2-homecall-tag{font:800 11px Nunito,Prompt,sans-serif;letter-spacing:1.6px;color:#11856f}
+.p2-homecall h2{margin:4px 0 6px;font-size:27px;line-height:1.35;color:#114c42}
+.p2-homecall h2 span{font-size:18px;color:#38967c}
+.p2-homecall p{max-width:690px;font-size:13px;line-height:1.65;color:#547468;margin:0}
+.p2-homecall-features{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.p2-homecall-features span{background:#ffffff9c;border-radius:99px;padding:4px 10px;font-size:10px;font-weight:700;color:#517b62}
+.p2-homecall-button{flex:none;display:inline-flex;align-items:center;justify-content:center;background:#0c876d;color:#fff;text-decoration:none;font-size:13px;font-weight:800;border-radius:14px;padding:14px 18px;min-height:49px;white-space:nowrap}
+.p2-homecall-button:hover{background:#097259}
+@media(max-width:880px){.p2-homecall-inner{gap:16px;padding:21px}.p2-homecall-icon{width:80px;height:80px;font-size:47px}.p2-homecall-button{padding:11px 12px}.p2-homecall h2{font-size:23px}}
+@media(max-width:700px){.p2-homecall{padding:19px 0 26px}.p2-homecall-inner{align-items:flex-start;flex-wrap:wrap;gap:12px;border-radius:18px}.p2-homecall-icon{width:60px;height:60px;font-size:37px;border-radius:15px}.p2-homecall-content{flex-basis:calc(100% - 80px)}.p2-homecall h2{font-size:21px}.p2-homecall h2 span{display:block;font-size:14px}.p2-homecall p{font-size:12px}.p2-homecall-button{margin-left:auto;width:100%;margin-top:3px}}
