@@ -9,9 +9,8 @@
 1. เข้า https://dash.cloudflare.com/ และเปิด **Workers & Pages** > โปรเจกต์ **kruwi-science**
 2. สร้างฐานข้อมูล **D1** ใหม่ชื่อ `kruwi-science-db` ในหมวด D1 SQL database หรือเลือกฐานข้อมูล D1 ที่มีอยู่แล้วสำหรับเว็บนี้
 3. เปิด D1 > เลือกฐานข้อมูล > **Console** (SQL editor)
-   - ถ้ายังไม่ได้สร้างตารางบัญชีนักเรียน ให้รันเนื้อหา `migrations/0001_initial.sql` ก่อน
-   - จากนั้นรัน `migrations/0002_usage_analytics.sql` เพื่อสร้างตารางรายงาน
-   - หากเคยใช้ฐานข้อมูลเดิมที่มีตารางจากไฟล์แรกแล้ว ให้รันเฉพาะไฟล์ที่ 2
+   - **ฐานข้อมูลใหม่:** เปิด `DASHBOARD_DATABASE_SETUP.sql` ใน GitHub คัดลอกเนื้อหาทั้งหมดลง D1 Console แล้วกด Execute ครั้งเดียว (รวมบัญชีครู นักเรียน คะแนน และสถิติ)
+   - **มีฐานข้อมูลนักเรียนเดิมแล้ว:** รันเฉพาะ `migrations/0002_usage_analytics.sql` เพื่อเพิ่มตารางสถิติ โดยไม่เปลี่ยนข้อมูลเดิม
 4. กลับไปยัง **Workers & Pages > kruwi-science > Settings > Bindings > Add > D1 database bindings**
    - **Variable name** ต้องเป็น `DB` (ตัวพิมพ์ใหญ่)
    - **D1 database** เลือก `kruwi-science-db` หรือฐานข้อมูลเดิม
@@ -41,7 +40,7 @@
 ## ถ้าไม่แสดงข้อมูล
 
 - ขึ้นว่า **ยังไม่ได้เชื่อมฐานข้อมูล D1** → ตรวจ Binding ชื่อ `DB`, Environment = Production และ Redeploy
-- ขึ้นว่า **เกิดข้อผิดพลาด โปรดตรวจสอบการตั้งค่า D1** → รัน SQL `0001_initial.sql` แล้ว `0002_usage_analytics.sql` บนฐานข้อมูลเดียวกับที่ Bind
+- ขึ้นว่า **เกิดข้อผิดพลาด โปรดตรวจสอบการตั้งค่า D1** → ฐานข้อมูลใหม่ให้รัน `DASHBOARD_DATABASE_SETUP.sql` ไฟล์เดียวใน D1 Console; ฐานข้อมูลเดิมให้รันเฉพาะ `0002_usage_analytics.sql`
 - ขึ้นว่า **กรุณาตั้งค่า Secret** → เพิ่ม `ADMIN_SETUP_TOKEN` ใน Cloudflare Variables and Secrets แล้ว Redeploy
 - ล็อกอินแล้วตัวเลข 0 → เป็นปกติเมื่อยังไม่มีคนใช้งานจริงหลังเปิดระบบ; ลองเข้าเว็บ/ทำข้อสอบให้เสร็จแล้วรีเฟรชแดชบอร์ด
 - อย่าใส่ชื่อผู้ใช้/รหัสผ่านครูในไฟล์ JS, HTML หรือ Repository สาธารณะ
