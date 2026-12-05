@@ -9,7 +9,7 @@
     '/':'home','/index.html':'home',
     '/onet-2561.html':'onet-2561','/onet-2562.html':'onet-2562',
     '/onet-2563.html':'onet-2563','/onet-2565.html':'onet-2565',
-    '/teacher.html':'teacher-tools'
+    '/teacher.html':'teacher-tools','/p2-science.html':'p2-science'
   };
   const page = pageMap[path] || 'home';
   const supported = new Set(['page_view','lesson_open','exam_start','exam_finish']);
