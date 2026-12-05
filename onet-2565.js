@@ -109,6 +109,7 @@ function start(){
  }
  if(validSession(old)&&!confirm('มีข้อสอบค้างไว้ในโหมดอื่น ต้องการเริ่มชุดใหม่แทนหรือไม่?'))return;
  session={mode,answers:BANK.map(q=>q.parts?Array(q.parts.length).fill(null):null),index:0,startedAt:Date.now(),deadline:mode==='mock'?Date.now()+DURATION*1000:null};
+ window.KruWiUsage?.track('exam_start');
  save();openExam();
 }
 function move(delta){
@@ -139,6 +140,7 @@ function finish(expired){
  const sum=tally(s),record={...sum,mode:s.mode,answers:s.answers,at:Date.now(),elapsed:Math.max(0,Math.round((Date.now()-s.startedAt)/1000)),expired:!!expired};
  try{localStorage.removeItem(KEY)}catch{}
  const hist=getHistory();hist.push({score:record.score,total:record.total,at:record.at,mode:record.mode});write(HISTORY,hist.slice(-30));
+ window.KruWiUsage?.track('exam_finish',{percent:Math.round(100*record.score/record.total)});
  showResults(record);
  // Upload only self-reported practice score, never an official verified score. Student cookie is httpOnly and handled server-side.
  if(record.total>0){fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(me=>{
