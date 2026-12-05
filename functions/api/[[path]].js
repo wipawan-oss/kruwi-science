@@ -48,9 +48,9 @@ export async function onRequest({request,env}){
   if(method==='POST'&&path==='analytics-event'){
    if(!(request.headers.get('content-type')||'').includes('application/json'))return fail('JSON required',415);
    const v=await jsonBody(request),page=clean(v.page,32),event=clean(v.event,20);
-   const allowed=new Set(['home','onet-practice','onet-2561','onet-2562','onet-2563','onet-2565','teacher-tools']);
+   const allowed=new Set(['home','onet-practice','onet-2561','onet-2562','onet-2563','onet-2565','teacher-tools','p2-science']);
    if(!allowed.has(page)||!['page_view','exam_start','exam_finish','lesson_open'].includes(event))return fail('Invalid event');
-   if(event==='lesson_open'&&page!=='home')return fail('Invalid event/page');
+   if(event==='lesson_open'&&!['home','p2-science'].includes(page))return fail('Invalid event/page');
    if(event.startsWith('exam_')&&!page.startsWith('onet-'))return fail('Invalid event/page');
    const percentage=event==='exam_finish'?Number(v.percent):0;
    if(event==='exam_finish'&&(!Number.isInteger(percentage)||percentage<0||percentage>100))return fail('Invalid score');
