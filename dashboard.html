@@ -54,7 +54,7 @@
 <section id="setupNotice" class="panel setup-notice" hidden>
  <h2>ต้องตั้งค่าฐานข้อมูล Cloudflare D1 ก่อน</h2>
  <p>หน้ารายงานพร้อมใช้งาน แต่ยังไม่มีข้อมูลจากเซิร์ฟเวอร์ หรือยังไม่ได้สร้างตาราง โปรดทำตามคู่มือ <a href="https://github.com/wipawan-oss/kruwi-science/blob/main/DASHBOARD_SETUP.md" target="_blank" rel="noopener noreferrer">DASHBOARD_SETUP.md</a></p>
- <p>การตั้งค่าที่ต้องมี: Binding ชื่อ <code>DB</code>, ตารางจาก <code>0001_initial.sql</code> และ <code>0002_usage_analytics.sql</code>, และ Secret <code>ADMIN_SETUP_TOKEN</code> สำหรับการสร้างบัญชีครูครั้งแรก</p>
+ <p>การตั้งค่าที่ต้องมี: Binding ชื่อ <code>DB</code>, ตารางจาก <code>DASHBOARD_DATABASE_SETUP.sql</code> สำหรับฐานข้อมูลใหม่ หรือ <code>0002_usage_analytics.sql</code> สำหรับฐานข้อมูลเดิม, และ Secret <code>ADMIN_SETUP_TOKEN</code> สำหรับการสร้างบัญชีครูครั้งแรก</p>
 </section>
 <section id="dashboard" hidden>
  <div class="toolbar">
