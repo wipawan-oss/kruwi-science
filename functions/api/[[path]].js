@@ -44,6 +44,21 @@ export async function onRequest({request,env}){
  if(method==='POST'&&!securePost(request))return fail('ไม่อนุญาตคำขอข้ามเว็บไซต์',403);
  const db=env.DB;
  try{
+  // Aggregate-only analytics: no visitor IDs, IPs, cookies or student identifiers are stored.
+  if(method==='POST'&&path==='analytics-event'){
+   if(!(request.headers.get('content-type')||'').includes('application/json'))return fail('JSON required',415);
+   const v=await jsonBody(request),page=clean(v.page,32),event=clean(v.event,20);
+   const allowed=new Set(['home','onet-practice','onet-2561','onet-2562','onet-2563','onet-2565','teacher-tools']);
+   if(!allowed.has(page)||!['page_view','exam_start','exam_finish','lesson_open'].includes(event))return fail('Invalid event');
+   if(event==='lesson_open'&&page!=='home')return fail('Invalid event/page');
+   if(event.startsWith('exam_')&&!page.startsWith('onet-'))return fail('Invalid event/page');
+   const percentage=event==='exam_finish'?Number(v.percent):0;
+   if(event==='exam_finish'&&(!Number.isInteger(percentage)||percentage<0||percentage>100))return fail('Invalid score');
+   const day=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+   await db.prepare('INSERT INTO usage_daily(day,page,event,count,score_sum,score_count) VALUES(?,?,?,1,?,?) ON CONFLICT(day,page,event) DO UPDATE SET count=count+1,score_sum=score_sum+excluded.score_sum,score_count=score_count+excluded.score_count')
+    .bind(day,page,event,event==='exam_finish'?percentage:0,event==='exam_finish'?1:0).run();
+   return data({ok:true});
+  }
   if(method==='GET'&&path==='status'){
    const x=await db.prepare("SELECT COUNT(*) AS n FROM accounts WHERE role='teacher'").first();
    return data({ready:true,setup_required:x.n===0});
@@ -109,6 +124,20 @@ export async function onRequest({request,env}){
    return fail('นักเรียนไม่มีสิทธิ์เข้าถึงข้อมูลของผู้อื่น',403);
   }
   if(me.role!=='teacher')return fail('ไม่อนุญาต',403);
+  if(method==='GET'&&path==='analytics-report'){
+   const requested=Number(url.searchParams.get('days')||30),days=[7,30,90].includes(requested)?requested:30;
+   const today=new Date(Date.now()+7*3600000);
+   const fromDay=new Date(today.getTime()-(days-1)*86400000).toISOString().slice(0,10);
+   const scoreCutoff=new Date(Date.now()-days*86400000).toISOString().slice(0,19).replace('T',' ');
+   const daily=await db.prepare("SELECT day,SUM(CASE WHEN event='page_view' THEN count ELSE 0 END) AS views,SUM(CASE WHEN event='exam_start' THEN count ELSE 0 END) AS starts,SUM(CASE WHEN event='exam_finish' THEN count ELSE 0 END) AS finishes FROM usage_daily WHERE day>=? GROUP BY day ORDER BY day").bind(fromDay).all();
+   const pages=await db.prepare("SELECT page,SUM(count) AS views FROM usage_daily WHERE event='page_view' AND day>=? GROUP BY page ORDER BY views DESC").bind(fromDay).all();
+   const exams=await db.prepare("SELECT page,SUM(CASE WHEN event='exam_start' THEN count ELSE 0 END) AS starts,SUM(CASE WHEN event='exam_finish' THEN count ELSE 0 END) AS finishes,SUM(score_sum) AS score_sum,SUM(score_count) AS score_count FROM usage_daily WHERE day>=? AND page LIKE 'onet-%' GROUP BY page ORDER BY page").bind(fromDay).all();
+   const lesson=await db.prepare("SELECT COALESCE(SUM(count),0) AS opens FROM usage_daily WHERE day>=? AND event='lesson_open'").bind(fromDay).first();
+   const classes=await db.prepare("SELECT c.id,c.grade,c.room,c.academic_year,COUNT(DISTINCT s.account_id) AS registered_students,COUNT(DISTINCT sc.student_account_id) AS active_students,COUNT(sc.id) AS score_records,ROUND(AVG(CASE WHEN sc.source='practice_unverified' THEN 100.0*sc.score/sc.max_score END),1) AS avg_practice_percent FROM classes c LEFT JOIN students s ON s.class_id=c.id LEFT JOIN scores sc ON sc.student_account_id=s.account_id AND sc.class_id=c.id AND sc.created_at>=? GROUP BY c.id ORDER BY c.academic_year DESC,c.grade,c.room").bind(scoreCutoff).all();
+   const totals=await db.prepare("SELECT (SELECT COUNT(*) FROM accounts WHERE role='student' AND active=1) AS students,(SELECT COUNT(*) FROM classes) AS classrooms").first();
+   return data({period_days:days,from_day:fromDay,to_day:today.toISOString().slice(0,10),daily:daily.results,pages:pages.results,exams:exams.results,lessons:Number(lesson?.opens||0),classes:classes.results,registered_students:Number(totals?.students||0),classrooms:Number(totals?.classrooms||0)});
+  }
+
   if(method==='GET'&&path==='classes'){
    const classes=await db.prepare('SELECT c.*,COUNT(s.account_id) AS student_count FROM classes c LEFT JOIN students s ON c.id=s.class_id GROUP BY c.id ORDER BY c.academic_year DESC,c.grade,c.room').all();
    return data({classes:classes.results});
