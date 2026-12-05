@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1d3a">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="แดชบอร์ดการใช้งานสำหรับครูวิ สอนวิทย์ ดูสถิติการเรียนและการทำข้อสอบ O-NET เฉพาะครูผู้ดูแล">
+<title>แดชบอร์ดการใช้งาน | ครูวิ สอนวิทย์</title>
+<link rel="icon" type="image/webp" href="logo-emblem.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dashboard.css">
+<script defer src="dashboard.js"></script>
+</head>
+<body>
+<header class="site-header">
+ <div class="container headbar">
+  <a href="index.html" class="identity"><img src="logo-emblem.webp" width="54" height="54" alt="โลโก้ครูวิสอนวิทย์"><span><strong>ครูวิ สอนวิทย์</strong><small>TEACHER INSIGHTS</small></span></a>
+  <div class="nav-actions"><a href="index.html" class="nav-link">← กลับเว็บไซต์</a><button type="button" id="logoutBtn" class="outline-button" hidden>ออกจากระบบ</button></div>
+ </div>
+</header>
+<main class="container">
+<section class="hero">
+ <div class="hero-copy"><div class="eyebrow">📊 KRU WI SCIENCE LAB / DASHBOARD</div><h1>แดชบอร์ด<span>การใช้งาน</span></h1>
+ <p>ติดตามการเปิดเว็บ การอ่านบทเรียน และการฝึกทำข้อสอบ O-NET ม.3 พร้อมสรุปผลคะแนนแยกชั้นเรียนสำหรับครู</p>
+ <div class="hero-badges"><span>🔐 เฉพาะครูผู้ดูแล</span><span>🗓️ อ้างอิงเวลาไทย</span><span>🛡️ สถิติไม่ระบุตัวตน</span></div></div>
+ <div class="hero-art" aria-hidden="true"><img src="logo-emblem.webp" alt=""></div>
+</section>
+<div id="statusMessage" class="status" role="status" aria-live="polite">กำลังตรวจการเชื่อมต่อฐานข้อมูล…</div>
+<section id="authPanel" class="auth-panel" hidden>
+ <div class="panel auth-card">
+  <div class="mini-heading">🔒 TEACHER LOGIN</div>
+  <h2 id="authTitle">เข้าสู่ระบบสำหรับครู</h2>
+  <p id="authDescription" class="muted">ใช้บัญชีครูจากฐานข้อมูล D1 เพื่อดูสถิติจริงของเว็บไซต์</p>
+  <form id="authForm">
+   <div id="setupFields" hidden>
+    <label for="setupToken">รหัสตั้งค่าครั้งแรกจาก Cloudflare (ADMIN_SETUP_TOKEN)</label>
+    <input id="setupToken" autocomplete="off" type="password" placeholder="รหัสลับสำหรับสร้างบัญชีครู" minlength="20">
+    <label for="displayName">ชื่อที่แสดง</label>
+    <input id="displayName" type="text" maxlength="100" value="ครูวิภาวรรณ ปราบสงบ">
+   </div>
+   <label for="username">ชื่อผู้ใช้</label>
+   <input id="username" name="username" type="text" autocomplete="username" placeholder="ชื่อผู้ใช้ครู" minlength="4" maxlength="32" required>
+   <label for="password">รหัสผ่าน</label>
+   <input id="password" name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="อย่างน้อย 10 ตัวอักษร" required>
+   <p id="authError" class="form-error" role="alert" hidden></p>
+   <button type="submit" class="btn primary wide" id="authSubmit">เข้าสู่ระบบดูแดชบอร์ด</button>
+  </form>
+  <p class="muted note">หมายเหตุ: ไม่ใช้บัญชี GitHub เป็นรหัสผ่านเว็บ และไม่เก็บรหัสผ่านในไฟล์เว็บไซต์</p>
+ </div>
+</section>
+<section id="setupNotice" class="panel setup-notice" hidden>
+ <h2>ต้องตั้งค่าฐานข้อมูล Cloudflare D1 ก่อน</h2>
+ <p>หน้ารายงานพร้อมใช้งาน แต่ยังไม่มีข้อมูลจากเซิร์ฟเวอร์ หรือยังไม่ได้สร้างตาราง โปรดทำตามคู่มือ <a href="https://github.com/wipawan-oss/kruwi-science/blob/main/DASHBOARD_SETUP.md" target="_blank" rel="noopener noreferrer">DASHBOARD_SETUP.md</a></p>
+ <p>การตั้งค่าที่ต้องมี: Binding ชื่อ <code>DB</code>, ตารางจาก <code>0001_initial.sql</code> และ <code>0002_usage_analytics.sql</code>, และ Secret <code>ADMIN_SETUP_TOKEN</code> สำหรับการสร้างบัญชีครูครั้งแรก</p>
+</section>
+<section id="dashboard" hidden>
+ <div class="toolbar">
+  <div><div class="mini-heading">รายงานภาพรวม</div><h2>สถิติการใช้เว็บไซต์</h2><p id="periodCaption" class="muted"></p></div>
+  <div class="controls">
+    <label class="sr-only" for="daysSelect">ช่วงเวลาสถิติ</label>
+    <select id="daysSelect"><option value="7">7 วันล่าสุด</option><option value="30" selected>30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option></select>
+    <button class="btn light" type="button" id="refreshBtn">↻ รีเฟรช</button>
+    <button class="btn light" type="button" id="exportBtn">↓ ส่งออก CSV</button>
+  </div>
+ </div>
+ <div class="summary-grid" aria-label="สถิติสำคัญ">
+   <article class="metric"><span class="metric-icon blue">👁️</span><div class="metric-label">การเข้าชมหน้าเว็บ</div><strong id="metricViews">—</strong><small>ครั้ง (ไม่ใช่จำนวนคนไม่ซ้ำ)</small></article>
+   <article class="metric"><span class="metric-icon mint">📘</span><div class="metric-label">เปิดบทเรียน</div><strong id="metricLessons">—</strong><small>ครั้ง</small></article>
+   <article class="metric"><span class="metric-icon amber">📝</span><div class="metric-label">เริ่มทำ O-NET</div><strong id="metricStarts">—</strong><small>ครั้ง</small></article>
+   <article class="metric"><span class="metric-icon pink">✅</span><div class="metric-label">ส่งข้อสอบ O-NET</div><strong id="metricFinishes">—</strong><small>ครั้ง</small></article>
+   <article class="metric"><span class="metric-icon violet">🎯</span><div class="metric-label">คะแนนเฉลี่ยการฝึก</div><strong id="metricAverage">—</strong><small>จากคำตอบที่ผู้ใช้ส่ง</small></article>
+   <article class="metric"><span class="metric-icon teal">👩‍🎓</span><div class="metric-label">นักเรียนมีบัญชี</div><strong id="metricStudents">—</strong><small>จากฐานข้อมูล D1</small></article>
+ </div>
+ <div class="panels-two">
+  <section class="panel"><div class="panel-head"><div><h3>แนวโน้มการเข้าใช้งาน</h3><p>จำนวนครั้งที่เปิดหน้าเว็บต่อวัน</p></div><span class="pill">รายวัน</span></div><div class="chart-layout"><div id="dailyChart" class="daily-chart" role="img" aria-label="กราฟการเข้าชมรายวัน"></div></div><p class="empty-message" id="dailyEmpty" hidden>ยังไม่มีข้อมูลการเปิดหน้าเว็บในช่วงเวลานี้</p></section>
+  <section class="panel"><div class="panel-head"><div><h3>หน้าเว็บยอดนิยม</h3><p>นับจากเหตุการณ์การเปิดหน้าเว็บ</p></div><span class="pill">TOP PAGES</span></div><div id="pageRanking" class="ranking"></div><p class="empty-message" id="pagesEmpty" hidden>ยังไม่มีข้อมูลหน้าเว็บยอดนิยม</p></section>
+ </div>
+ <section class="panel table-panel"><div class="panel-head"><div><h3>การฝึก O-NET แยกปี</h3><p>ดูความสนใจ การส่งข้อสอบ และคะแนนเฉลี่ยของแต่ละชุด</p></div><span class="pill">O-NET ม.3</span></div>
+  <div class="table-scroll"><table><thead><tr><th>ชุดข้อสอบ</th><th>เริ่มทำ</th><th>ส่งข้อสอบ</th><th>สัดส่วนส่งต่อเริ่ม</th><th>คะแนนเฉลี่ย</th></tr></thead><tbody id="examTable"></tbody></table></div>
+  <p class="table-note">จำนวนเริ่มทำและส่งข้อสอบเป็นเหตุการณ์จากเบราว์เซอร์ อาจไม่เท่ากับจำนวนผู้ใช้หรือจำนวนครั้งที่เข้าสอบจริง คะแนนเฉลี่ยเป็นคะแนนฝึกที่ยังไม่รับรองโดยครู</p>
+ </section>
+ <section class="panel table-panel"><div class="panel-head"><div><h3>ภาพรวมคะแนนนักเรียนแยกชั้น</h3><p>จากบัญชีนักเรียนและบันทึกคะแนนใน D1 (ไม่แสดงรายชื่อ)</p></div>
+   <div class="controls"><label for="gradeSelect" class="sr-only">กรองระดับชั้น</label><select id="gradeSelect"><option value="all">ทุกชั้น</option><option value="ม.1">ม.1</option><option value="ม.2">ม.2</option><option value="ม.3">ม.3</option></select></div></div>
+  <div class="table-scroll"><table><thead><tr><th>ชั้น / ห้อง</th><th>ปีการศึกษา</th><th>นักเรียนในระบบ</th><th>นักเรียนที่มีคะแนน</th><th>รายการคะแนน</th><th>เฉลี่ยคะแนนฝึก</th></tr></thead><tbody id="classTable"></tbody></table></div>
+  <p class="table-note">จำนวนคะแนนนับเฉพาะช่วงเวลาที่เลือก และคะแนนฝึกจากเครื่องนักเรียนมีสถานะยังไม่รับรอง หากยังไม่ได้เพิ่มนักเรียนในระบบจะแสดงว่าไม่มีข้อมูล</p>
+ </section>
+ <div class="privacy-note"><strong>เกี่ยวกับความเป็นส่วนตัวและความแม่นยำ</strong><p>ระบบบันทึกจำนวนเหตุการณ์รายวันเป็นยอดรวม ไม่เก็บ IP ชื่อผู้เข้าเว็บ เลขประจำตัว หรือรหัสติดตามผู้ใช้ในสถิติการเข้าชม จึงไม่สามารถนับผู้เยี่ยมชมที่ไม่ซ้ำได้ และข้อมูลจะเริ่มเก็บตั้งแต่เปิดระบบติดตามจริง ไม่มีการเติมสถิติย้อนหลังหรือสร้างตัวเลขจำลอง</p></div>
+</section>
+</main>
+<footer><div class="container"><span>© 2026 ครูวิภาวรรณ ปราบสงบ</span><span>Dashboard · KruWi Science Lab</span></div></footer>
+</body>
+</html>
