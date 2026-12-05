@@ -19,7 +19,7 @@
     if (event === 'exam_finish') data.percent = Math.max(0, Math.min(100, Math.round(Number(extra.percent) || 0)));
     try {
       fetch('/api/analytics-event', {
-        method:'POST', credentials:'same-origin', keepalive:true,
+        method:'POST', credentials:'omit', keepalive:true,
         headers:{'content-type':'application/json'},
         body:JSON.stringify(data)
       }).catch(() => {});
