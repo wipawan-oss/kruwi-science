@@ -42,7 +42,7 @@ const EXAM_PAGES=new Set(Object.keys(EXAM_KEYS));
 function validStudentName(value){
  if(typeof value!=='string')return '';
  const s=value.trim().normalize('NFC').replace(/\s+/g,' ');
- return s.length>=2&&s.length<=65&&/^[\p{L}\p{M} .'-]+$/u.test(s)?s:'';
+ return s.length>=2&&s.length<=65&&/\p{L}/u.test(s)&&/^[\p{L}\p{M} .'-]+$/u.test(s)?s:'';
 }
 function scoreSubmission(page,answers){
  const key=EXAM_KEYS[page];
