@@ -73,6 +73,27 @@
    }catch(e){error.textContent=e.message;error.hidden=false;message('ยังไม่สามารถเปิดแดชบอร์ด: '+e.message,'error')}
    finally{submit.disabled=false}
  }
+ function renderOnline(data){
+   const count=Number(data.online_exam_tabs);
+   $('onlineExamTabs').textContent=Number.isFinite(count)?integer(count):'—';
+   const stamped=Number(data.online_as_of);
+   const fmt=Number.isFinite(stamped)&&stamped>0?new Date(stamped*1000).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Bangkok'}):'—';
+   $('onlineUpdated').textContent='· ล่าสุด '+fmt+' น.';
+ }
+ async function refreshOnline(){
+   if(!signedIn||document.hidden||!latest)return;
+   try {
+     const data=await request('online-now');
+     latest.online_exam_tabs=data.online_exam_tabs;
+     latest.online_by_exam=data.online_by_exam;
+     latest.online_as_of=data.online_as_of;
+     renderOnline(latest);
+     exams(latest);
+   }catch(e){
+     $('onlineUpdated').textContent='· ไม่สามารถดึงยอดล่าสุดได้ กรุณากดรีเฟรช';
+     if(e.status===401||e.status===403){showLogin();message('กรุณาเข้าสู่ระบบบัญชีครูอีกครั้ง','error')}
+   }
+ }
  function setMetrics(data){
    const daily=(data.daily||[]), exams=(data.exams||[]);
    const views=daily.reduce((a,x)=>a+n(x.views),0);
@@ -153,11 +174,12 @@
  }
  function exams(data){
    const m=new Map((data.exams||[]).map(x=>[x.page,x]));
+   const online=new Map((data.online_by_exam||[]).map(x=>[x.page,n(x.active)]));
    fillTable('examTable',examKeys.map(page=>{
      const item=m.get(page)||{};
      const starts=n(item.starts),finished=n(item.finishes),scores=n(item.score_count);
-     return [labelPages[page],integer(starts),integer(finished),starts?percentText(100*finished/starts):'—',scores?percentText(n(item.score_sum)/scores):'—'];
-   }),5);
+     return [labelPages[page],integer(online.get(page)||0),integer(starts),integer(finished),starts?percentText(100*finished/starts):'—',scores?percentText(n(item.score_sum)/scores):'—'];
+   }),6);
  }
  function classes(data){
    const grade=$('gradeSelect').value;
@@ -169,7 +191,7 @@
  }
  function render(data){
    latest=data;
-   setMetrics(data);chart(data);pages(data);exams(data);classes(data);
+   setMetrics(data);renderOnline(data);chart(data);pages(data);exams(data);classes(data);
    $('authPanel').hidden=true;$('setupNotice').hidden=true;$('dashboard').hidden=false;$('logoutBtn').hidden=false;
    message('เชื่อมต่อฐานข้อมูลแล้ว · แสดงข้อมูลที่บันทึกจริงตั้งแต่เปิดระบบ','ok');
  }
@@ -180,7 +202,7 @@
    try {const report=await request('analytics-report?days='+encodeURIComponent(days));render(report)}
    catch(e) {
      if(e.status===401||e.status===403){showLogin();message('กรุณาเข้าสู่ระบบบัญชีครูอีกครั้ง','error')}
-     else showSetup(e.message+' · ตรวจสอบการสร้างตาราง 0002_usage_analytics.sql');
+     else showSetup(e.message+' · ตรวจสอบการสร้างตาราง 0002_usage_analytics.sql และ 0003_exam_presence.sql');
    }
  }
  async function logout(){
@@ -212,5 +234,7 @@
  $('refreshBtn').addEventListener('click',loadDashboard);
  $('exportBtn').addEventListener('click',exportCSV);
  $('logoutBtn').addEventListener('click',logout);
+ setInterval(refreshOnline,30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOnline()});
  initialize();
 })();
