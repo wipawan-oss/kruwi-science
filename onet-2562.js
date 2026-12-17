@@ -95,6 +95,7 @@ function tick(){
 }
 function stopTimer(){if(timerHandle){clearInterval(timerHandle);timerHandle=null}}
 function openExam(){
+ window.KruWiExamPresence?.start();
  $('setup').hidden=true;$('results').hidden=true;$('exam').hidden=false;
  $('examModeLabel').textContent=session.mode==='mock'?'จำลองสนามสอบ 75 นาที':'ฝึกพร้อมเฉลยทันที';
  $('timer').textContent=session.mode==='mock'?'60:00':'ไม่จำกัด';
@@ -135,6 +136,7 @@ function tally(s){
 }
 function finish(expired){
  if(!session)return;
+ window.KruWiExamPresence?.stop();
  stopTimer();
  const s=session;session=null;
  const sum=tally(s),record={...sum,mode:s.mode,answers:s.answers,at:Date.now(),elapsed:Math.max(0,Math.round((Date.now()-s.startedAt)/1000)),expired:!!expired};
@@ -192,6 +194,7 @@ function showResults(record){
 }
 function reset(){
  if(session&&!confirm('ลบคำตอบชุดนี้แล้วเริ่มใหม่หรือไม่?'))return;
+ window.KruWiExamPresence?.stop();
  stopTimer();session=null;try{localStorage.removeItem(KEY)}catch{}
  $('exam').hidden=true;$('results').hidden=true;$('setup').hidden=false;
  renderSetup();$('setup').scrollIntoView({behavior:'smooth'});
