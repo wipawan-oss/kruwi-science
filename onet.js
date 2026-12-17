@@ -35,13 +35,16 @@ function restoreSession(){
   const data=JSON.parse(localStorage.getItem(SESSION_KEY));
   if(!data||data.level!=='m3'||!['practice','mock'].includes(data.mode)||!Array.isArray(data.questions)||data.questions.length<1||data.questions.length>48||!Array.isArray(data.answers)||data.answers.length!==data.questions.length||!Number.isInteger(data.index)||data.index<0||data.index>=data.questions.length||!Number.isFinite(data.started)||data.questions.some(q=>!q||!Array.isArray(q.options)||q.options.length!==4||!Number.isInteger(q.correct)||q.correct<0||q.correct>3||!Object.hasOwn(META,q.topic))){clearSession();return false}
   if(data.answers.some(v=>v!==null&&(!Number.isInteger(v)||v<0||v>3))){clearSession();return false}
-  session=data;config.mode=data.mode;config.topic=data.topic;
-  window.KruWiExamPresence?.start();
-  window.KruWiUsage?.track('exam_start');
- $('#onetSetup').hidden=true;$('#onetTest').hidden=false;$('#onetResult').hidden=true;
-  if(data.mode==='mock'&&(!Number.isFinite(data.deadline)||data.deadline<=Date.now())){finishTest(true);return true}
-  renderQuestion();if(data.mode==='mock'){tick();timerID=setInterval(tick,1000)}
-  scrollToTest();return true;
+  config.mode=data.mode;config.topic=data.topic;
+  window.KruWiStudent.enter('onet-practice',data.mode,true,()=>{
+   session=data;
+   window.KruWiExamPresence?.start();
+   $('#onetSetup').hidden=true;$('#onetTest').hidden=false;$('#onetResult').hidden=true;
+   if(data.mode==='mock'&&(!Number.isFinite(data.deadline)||data.deadline<=Date.now())){finishTest(true);return}
+   renderQuestion();if(data.mode==='mock'){tick();if(session)timerID=setInterval(tick,1000)}
+   scrollToTest();
+  });
+  return true;
  }catch{clearSession();return false}
 }
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -98,6 +101,10 @@ function tick(){
  if(left===0)finishTest(true);
 }
 function startTest(){
+ if(!BANK.length){window.alert('ยังไม่มีโจทย์ให้ฝึก');return}
+ window.KruWiStudent.enter('onet-practice',config.mode,false,startRegisteredTest);
+}
+function startRegisteredTest(){
  stopTimer();clearSession();
  const questions=pickQuestions();
  if(!questions.length){window.alert('ยังไม่มีโจทย์ในสาระนี้ กรุณาเลือกสาระอื่น');return}
@@ -162,6 +169,7 @@ function finishTest(expired){
  const record={level:s.level,mode:s.mode,topic:s.topic,score:correct,total:s.questions.length,at:Date.now(),elapsed:Math.max(0,Math.round((Date.now()-s.started)/1000)),breakdown:perTopic,review:s.questions.map((q,i)=>({question:q.question,topic:q.topic,options:q.options,correct:q.correct,answer:s.answers[i],explanation:q.explanation}))};
  window.KruWiUsage?.track('exam_finish',{percent:Math.round(100*record.score/record.total)});
  addHistory(record);showResult(record,expired);
+ window.KruWiStudent.finish('onet-practice',s.questions.map((q,i)=>({id:q.id,choice:s.answers[i]})));
 }
 function showResult(record,expired=false){
  $('#onetSetup').hidden=true;$('#onetTest').hidden=true;$('#onetResult').hidden=false;
