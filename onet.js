@@ -187,6 +187,7 @@ function showResult(record,expired=false){
  renderStats();$('#onetResult').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function resetTest(){
+ const oldNotice=document.getElementById('studentExamSaveNotice');if(oldNotice)oldNotice.hidden=true;
  window.KruWiExamPresence?.stop();
  stopTimer();session=null;clearSession();
  $('#onetSetup').hidden=false;$('#onetTest').hidden=true;$('#onetResult').hidden=true;
@@ -213,7 +214,7 @@ function setup(){
  $('#onetQuit').addEventListener('click',()=>{if(window.confirm('ต้องการออกจากการทำข้อสอบหรือไม่? คำตอบชุดนี้จะไม่ถูกบันทึก'))resetTest()});
  $('#onetTryAgain').addEventListener('click',startTest);
  $('#onetBackToSetup').addEventListener('click',resetTest);
- $('#onetHistory').addEventListener('click',e=>{const btn=e.target.closest('[data-history-index]');if(!btn||session)return;const x=loadHistory()[Number(btn.dataset.historyIndex)];if(x)showResult(x)});
+ $('#onetHistory').addEventListener('click',e=>{const btn=e.target.closest('[data-history-index]');if(!btn||session)return;const x=loadHistory()[Number(btn.dataset.historyIndex)];if(x){const n=document.getElementById('studentExamSaveNotice');if(n)n.hidden=true;showResult(x)}});
  $('#onetExport').addEventListener('click',exportHistory);
  $('#onetClearHistory').addEventListener('click',()=>{if(!window.confirm('ลบประวัติการฝึก O-NET ในเบราว์เซอร์นี้ทั้งหมดหรือไม่?'))return;try{localStorage.removeItem(PREF)}catch{}renderStats()});
  selectSetting('mode','practice');
