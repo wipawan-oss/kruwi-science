@@ -54,7 +54,7 @@
 <section id="setupNotice" class="panel setup-notice" hidden>
  <h2>ต้องตั้งค่าฐานข้อมูล Cloudflare D1 ก่อน</h2>
  <p>หน้ารายงานพร้อมใช้งาน แต่ยังไม่มีข้อมูลจากเซิร์ฟเวอร์ หรือยังไม่ได้สร้างตาราง โปรดทำตามคู่มือ <a href="https://github.com/wipawan-oss/kruwi-science/blob/main/DASHBOARD_SETUP.md" target="_blank" rel="noopener noreferrer">DASHBOARD_SETUP.md</a></p>
- <p>การตั้งค่าที่ต้องมี: Binding ชื่อ <code>DB</code>, ตารางจาก <code>DASHBOARD_DATABASE_SETUP.sql</code> สำหรับฐานข้อมูลใหม่ หรือ <code>0002_usage_analytics.sql</code> พร้อม <code>0003_exam_presence.sql</code> สำหรับฐานข้อมูลเดิม, และ Secret <code>ADMIN_SETUP_TOKEN</code> สำหรับการสร้างบัญชีครูครั้งแรก</p>
+ <p>การตั้งค่าที่ต้องมี: Binding ชื่อ <code>DB</code>, ตารางจาก <code>DASHBOARD_DATABASE_SETUP.sql</code> สำหรับฐานข้อมูลใหม่ หรือ <code>0002_usage_analytics.sql</code> พร้อม <code>0003_exam_presence.sql</code> และ <code>0004_student_exam_submissions.sql</code> สำหรับฐานข้อมูลเดิม, และ Secret <code>ADMIN_SETUP_TOKEN</code> สำหรับการสร้างบัญชีครูครั้งแรก</p>
 </section>
 <section id="dashboard" hidden>
  <div class="toolbar">
@@ -89,6 +89,28 @@
  <section class="panel table-panel"><div class="panel-head"><div><h3>การฝึก O-NET แยกปี</h3><p>ดูความสนใจ การส่งข้อสอบ และคะแนนเฉลี่ยของแต่ละชุด</p></div><span class="pill">O-NET ม.3</span></div>
   <div class="table-scroll"><table><thead><tr><th>ชุดข้อสอบ</th><th>กำลังทำตอนนี้</th><th>เริ่มทำ</th><th>ส่งข้อสอบ</th><th>สัดส่วนส่งต่อเริ่ม</th><th>คะแนนเฉลี่ย</th></tr></thead><tbody id="examTable"></tbody></table></div>
   <p class="table-note">จำนวนเริ่มทำและส่งข้อสอบเป็นเหตุการณ์จากเบราว์เซอร์ อาจไม่เท่ากับจำนวนผู้ใช้หรือจำนวนครั้งที่เข้าสอบจริง คะแนนเฉลี่ยเป็นคะแนนฝึกที่ยังไม่รับรองโดยครู</p>
+ </section>
+ <section class="panel table-panel student-submissions" id="studentSubmissionPanel" aria-labelledby="studentSubmissionHeading">
+  <div class="panel-head"><div><h3 id="studentSubmissionHeading">👩‍🎓 ตรวจรายชื่อและคะแนนนักเรียน O-NET</h3>
+   <p>นักเรียนลงชื่อด้วยชื่อ–นามสกุลก่อนทำข้อสอบ ครูดูว่าใครเริ่มแล้ว ใครส่งแล้ว และได้คะแนนเท่าไร</p></div><span class="pill">🔒 เฉพาะครู</span></div>
+  <div class="submission-summary">
+    <div><span>✅ ส่งข้อสอบแล้ว</span><strong id="studentsSubmittedCount">—</strong><small>รายชื่อตามที่กรอก</small></div>
+    <div><span>⌛ เริ่มแต่ยังไม่ส่ง</span><strong id="studentsPendingCount">—</strong><small>รายชื่อตามที่กรอก</small></div>
+    <div><span>📝 รายการทำข้อสอบ</span><strong id="studentsAttemptCount">—</strong><small>รวมรอบที่ทำซ้ำ</small></div>
+  </div>
+  <div class="submission-filters">
+   <label for="studentNameSearch" class="sr-only">ค้นหาชื่อนักเรียน</label><input type="search" id="studentNameSearch" placeholder="🔎 ค้นหาชื่อหรือนามสกุล…" autocomplete="off">
+   <label for="studentExamFilter" class="sr-only">กรองชุดข้อสอบ</label>
+   <select id="studentExamFilter"><option value="all">ทุกชุดข้อสอบ</option><option value="onet-practice">คลังโจทย์ฝึก</option><option value="onet-2561">O-NET 2561</option><option value="onet-2562">O-NET 2562</option><option value="onet-2563">O-NET 2563</option><option value="onet-2565">O-NET 2565</option></select>
+   <label for="studentStatusFilter" class="sr-only">กรองสถานะการส่ง</label>
+   <select id="studentStatusFilter"><option value="all">ทุกสถานะ</option><option value="submitted">✅ ส่งแล้ว</option><option value="started">⌛ ยังไม่ส่ง</option></select>
+   <label for="studentAttemptFilter" class="sr-only">แสดงรอบสอบ</label>
+   <select id="studentAttemptFilter"><option value="latest">รายชื่อล่าสุดต่อชุด</option><option value="all">ทุกรอบที่ทำ</option></select>
+   <button type="button" class="btn light" id="studentExportBtn">↓ CSV รายชื่อ</button>
+  </div>
+  <p id="studentRosterStatus" role="status" aria-live="polite" class="muted roster-status">กำลังเตรียมรายงานนักเรียน…</p>
+  <div class="table-scroll"><table class="student-results-table"><thead><tr><th>ชื่อ–นามสกุล</th><th>ชั้น / ห้อง</th><th>ชุดข้อสอบ</th><th>โหมด</th><th>สถานะ</th><th>คะแนน</th><th>เปอร์เซ็นต์</th><th>เวลาส่ง/เริ่ม</th><th>จัดการ</th></tr></thead><tbody id="studentResultRows"><tr><td colspan="9">ยังไม่มีข้อมูล</td></tr></tbody></table></div>
+  <p class="table-note">ชื่อเป็นข้อมูลที่นักเรียนพิมพ์เอง ยังไม่ได้ตรวจสอบกับทะเบียนนักเรียน คะแนนคำนวณจากเฉลยที่อยู่ในระบบฝึก O-NET ซึ่งบางปีมีข้อไม่คิดคะแนน รายการที่แสดงจึงเป็นหลักฐานการส่งงานบนเว็บไซต์ ไม่ใช่ผลสอบ O-NET ทางการ ครูสามารถลบรายการที่ไม่ต้องการเก็บได้</p>
  </section>
  <section class="panel table-panel"><div class="panel-head"><div><h3>ภาพรวมคะแนนนักเรียนแยกชั้น</h3><p>จากบัญชีนักเรียนและบันทึกคะแนนใน D1 (ไม่แสดงรายชื่อ)</p></div>
    <div class="controls"><label for="gradeSelect" class="sr-only">กรองระดับชั้น</label><select id="gradeSelect"><option value="all">ทุกชั้น</option><option value="ม.1">ม.1</option><option value="ม.2">ม.2</option><option value="ม.3">ม.3</option></select></div></div>
