@@ -142,6 +142,11 @@ export async function onRequest({request,env}){
    return fail('นักเรียนไม่มีสิทธิ์เข้าถึงข้อมูลของผู้อื่น',403);
   }
   if(me.role!=='teacher')return fail('ไม่อนุญาต',403);
+  if(method==='GET'&&path==='online-now'){
+   const active=await db.prepare("SELECT page,COUNT(*) AS active FROM exam_presence WHERE last_seen>=? GROUP BY page ORDER BY page").bind(now()-120).all();
+   const byExam=active.results.map(x=>({page:x.page,active:Number(x.active)}));
+   return data({online_exam_tabs:byExam.reduce((a,x)=>a+x.active,0),online_by_exam:byExam,online_window_seconds:120,online_as_of:now()});
+  }
   if(method==='GET'&&path==='analytics-report'){
    const requested=Number(url.searchParams.get('days')||30),days=[7,30,90].includes(requested)?requested:30;
    const today=new Date(Date.now()+7*3600000);
