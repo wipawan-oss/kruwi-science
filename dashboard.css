@@ -12,3 +12,25 @@
 .live-caveat{font-size:11px;color:#7b8799;margin:7px 0 0;line-height:1.7}
 #onlineUpdated{font-weight:700;color:#397269}
 @media(max-width:680px){.live-now{padding:17px}.live-now-main{align-items:flex-start;flex-wrap:wrap;gap:8px}.live-now-main h3{font-size:18px}.live-total strong{font-size:45px}}
+
+/* Private O-NET student roster: names are visible only on authenticated teacher dashboard */
+.student-submissions{margin-bottom:18px}
+.submission-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:0 0 20px}
+.submission-summary>div{display:flex;flex-direction:column;border:1px solid #dceae6;background:#f6fcf9;border-radius:14px;padding:13px 16px}
+.submission-summary span{font-size:12px;color:#466e67}
+.submission-summary strong{font-size:27px;line-height:1.55;color:#138267;font-variant-numeric:tabular-nums}
+.submission-summary small{font-size:10px;color:#8aa09b}
+.submission-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:15px}
+.submission-filters input{min-width:230px;flex:1;padding:11px 12px;border:1px solid #d1e0eb;border-radius:11px;background:#fff;color:#234563}
+.submission-filters select{font-size:12px;min-height:42px;padding:9px 10px}
+.submission-filters button{font-size:12px}
+.roster-status{margin-bottom:10px}
+.student-results-table{min-width:1050px}
+.student-results-table td{white-space:normal;min-width:72px;line-height:1.55}
+.student-results-table td:first-child{font-weight:700;min-width:160px}
+.submission-status{display:inline-flex;align-items:center;border-radius:30px;padding:4px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+.submission-status.submitted{background:#e2f8ea;color:#0c8564}.submission-status.started{background:#fff2de;color:#aa671f}
+.student-score{font-weight:800;color:#167961}
+.student-delete{background:#fff3f0;border:1px solid #f0cbc2;color:#a95143;border-radius:9px;padding:5px 9px;font:700 11px Prompt,system-ui,sans-serif;cursor:pointer}
+.student-delete:hover{background:#fce4df}
+@media(max-width:740px){.submission-summary{gap:6px}.submission-summary>div{padding:10px}.submission-summary strong{font-size:23px}.submission-summary span{font-size:10px}.submission-summary small{font-size:9px}.submission-filters{align-items:stretch}.submission-filters input{flex-basis:100%}.submission-filters select{flex:1}}
