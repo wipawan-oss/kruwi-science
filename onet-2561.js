@@ -37,7 +37,7 @@ function renderSetup(){
  $('bestScore').textContent=hist.length?Math.max(...hist.map(x=>Math.round(x.score/x.total*100)))+'%':'—';
  $('averageScore').textContent=hist.length?Math.round(hist.reduce((a,x)=>a+x.score/x.total,0)/hist.length*100)+'%':'—';
  const saved=safeRead(KEY,null);
- $('savedHint').textContent=validSession(saved)?'📌 มีการฝึกที่ยังไม่เสร็จ ระบบจะเปิดให้ทำต่อเมื่อกดเริ่ม':'มี 5 ข้อที่ไม่คิดคะแนนเพราะยังไม่ได้ตรวจสอบเฉลยทางการ';
+ $('savedHint').textContent=validSession(saved)?'📌 มีการฝึกที่ยังไม่เสร็จ ระบบจะเปิดให้ทำต่อเมื่อกดเริ่ม':'มี '+BANK.filter(q=>q.review).length+' ข้อที่ยังไม่คิดคะแนน เพราะรอตรวจทานเฉลย';
 }
 function save(){if(session)write(KEY,session)}
 function showQuestion(){
