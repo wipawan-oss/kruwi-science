@@ -59,6 +59,24 @@ export async function onRequest({request,env}){
     .bind(day,page,event,event==='exam_finish'?percentage:0,event==='exam_finish'?1:0).run();
    return data({ok:true});
   }
+  // Live O-NET presence counts browser tabs in an ongoing exam, not verified pupils.
+  // Tokens exist only in sessionStorage and only their SHA-256 digest reaches D1.
+  if(method==='POST'&&path==='exam-presence'){
+   if(!(request.headers.get('content-type')||'').includes('application/json'))return fail('JSON required',415);
+   const v=await jsonBody(request),page=clean(v.page,32),token=v.token,action=v.action;
+   if(!['onet-practice','onet-2561','onet-2562','onet-2563','onet-2565'].includes(page))return fail('Invalid exam');
+   if(typeof token!=='string'||!/^[0-9a-f]{32}$/.test(token))return fail('Invalid session');
+   if(action!=='pulse'&&action!=='leave')return fail('Invalid action');
+   const id=await digest(token),at=now();
+   if(action==='leave'){
+    await db.prepare('DELETE FROM exam_presence WHERE session_hash=?').bind(id).run();
+   }else{
+    await db.prepare('INSERT INTO exam_presence(session_hash,page,last_seen) VALUES(?,?,?) ON CONFLICT(session_hash) DO UPDATE SET page=excluded.page,last_seen=excluded.last_seen').bind(id,page,at).run();
+    // Opportunistic cleanup: old inactive sessions are excluded immediately and purged later.
+    if((parseInt(token.slice(0,2),16)%10)===0)await db.prepare('DELETE FROM exam_presence WHERE last_seen<?').bind(at-3600).run();
+   }
+   return data({ok:true});
+  }
   if(method==='GET'&&path==='status'){
    const x=await db.prepare("SELECT COUNT(*) AS n FROM accounts WHERE role='teacher'").first();
    return data({ready:true,setup_required:x.n===0});
@@ -135,7 +153,10 @@ export async function onRequest({request,env}){
    const lesson=await db.prepare("SELECT COALESCE(SUM(count),0) AS opens FROM usage_daily WHERE day>=? AND event='lesson_open'").bind(fromDay).first();
    const classes=await db.prepare("SELECT c.id,c.grade,c.room,c.academic_year,COUNT(DISTINCT s.account_id) AS registered_students,COUNT(DISTINCT sc.student_account_id) AS active_students,COUNT(sc.id) AS score_records,ROUND(AVG(CASE WHEN sc.source='practice_unverified' THEN 100.0*sc.score/sc.max_score END),1) AS avg_practice_percent FROM classes c LEFT JOIN students s ON s.class_id=c.id LEFT JOIN scores sc ON sc.student_account_id=s.account_id AND sc.class_id=c.id AND sc.created_at>=? GROUP BY c.id ORDER BY c.academic_year DESC,c.grade,c.room").bind(scoreCutoff).all();
    const totals=await db.prepare("SELECT (SELECT COUNT(*) FROM accounts WHERE role='student' AND active=1) AS students,(SELECT COUNT(*) FROM classes) AS classrooms").first();
-   return data({period_days:days,from_day:fromDay,to_day:today.toISOString().slice(0,10),daily:daily.results,pages:pages.results,exams:exams.results,lessons:Number(lesson?.opens||0),classes:classes.results,registered_students:Number(totals?.students||0),classrooms:Number(totals?.classrooms||0)});
+   const online=await db.prepare("SELECT page,COUNT(*) AS active FROM exam_presence WHERE last_seen>=? GROUP BY page ORDER BY page").bind(now()-120).all();
+   const onlineByExam=online.results.map(x=>({page:x.page,active:Number(x.active)}));
+   const onlineExamTabs=onlineByExam.reduce((sum,x)=>sum+x.active,0);
+   return data({period_days:days,from_day:fromDay,to_day:today.toISOString().slice(0,10),daily:daily.results,pages:pages.results,exams:exams.results,lessons:Number(lesson?.opens||0),classes:classes.results,registered_students:Number(totals?.students||0),classrooms:Number(totals?.classrooms||0),online_exam_tabs:onlineExamTabs,online_by_exam:onlineByExam,online_window_seconds:120,online_as_of:now()});
   }
 
   if(method==='GET'&&path==='classes'){
