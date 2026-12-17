@@ -198,6 +198,7 @@ function showResults(record){
  renderSetup();$('results').scrollIntoView({block:'start',behavior:'smooth'});
 }
 function reset(){
+ const oldNotice=document.getElementById('studentExamSaveNotice');if(oldNotice)oldNotice.hidden=true;
  if(session&&!confirm('ลบคำตอบชุดนี้แล้วเริ่มใหม่หรือไม่?'))return;
  window.KruWiExamPresence?.stop();
  stopTimer();session=null;try{localStorage.removeItem(KEY)}catch{}
