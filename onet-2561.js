@@ -113,11 +113,15 @@ function openExam(){
  showQuestion();
 }
 function start(){
+ const existing=safeRead(KEY,null);
+ if(validSession(existing)&&existing.mode!==mode&&!confirm('มีข้อสอบค้างไว้ในโหมดอื่น ต้องการเริ่มชุดใหม่แทนหรือไม่?'))return;
+ window.KruWiStudent.enter('onet-2561',mode,Boolean(validSession(existing)&&existing.mode===mode),startRegistered);
+}
+function startRegistered(){
  const old=safeRead(KEY,null);
  if(validSession(old)&&old.mode===mode){
   session=old;openExam();return;
  }
- if(validSession(old)&&!confirm('มีข้อสอบค้างไว้ในโหมดอื่น ต้องการเริ่มชุดใหม่แทนหรือไม่?'))return;
  session={mode,answers:BANK.map(q=>q.parts?Array(q.parts.length).fill(null):null),index:0,startedAt:Date.now(),deadline:mode==='mock'?Date.now()+DURATION*1000:null};
  window.KruWiUsage?.track('exam_start');
  save();openExam();
@@ -153,6 +157,7 @@ function finish(expired){
  const hist=getHistory();hist.push({score:record.score,total:record.total,at:record.at,mode:record.mode});write(HISTORY,hist.slice(-30));
  window.KruWiUsage?.track('exam_finish',{percent:Math.round(100*record.score/record.total)});
  showResults(record);
+ window.KruWiStudent.finish('onet-2561',s.answers);
  // Upload only self-reported practice score, never an official verified score. Student cookie is httpOnly and handled server-side.
  if(record.total>0){fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(me=>{
   if(me?.user?.role==='student'){return fetch('/api/practice-score',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({category:'onet',topic:'ข้อสอบ O-NET 2561 (ฝึก)',score:record.score,max_score:record.total})})}
@@ -228,6 +233,10 @@ if(validSession(pending)){
  mode=pending.mode;
  document.querySelectorAll('[data-mode]').forEach(x=>{const selected=x.dataset.mode===mode;x.classList.toggle('active',selected);x.setAttribute('aria-pressed',String(selected))});
  $('savedHint').textContent='📌 มีการทำข้อสอบค้างไว้ กดเริ่มเพื่อทำต่อได้';
- if(pending.deadline&&pending.deadline<Date.now()){session=pending;finish(true)}
+ if(pending.deadline&&pending.deadline<Date.now()){
+  // An expired old session is no longer a valid attempt. Require a fresh name and start.
+  try{localStorage.removeItem(KEY)}catch{}
+  $('savedHint').textContent='⏱ รอบก่อนหมดเวลาแล้ว กรุณาลงชื่อเพื่อเริ่มทำชุดใหม่';
+ }
 }
 })();
