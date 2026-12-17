@@ -54,7 +54,7 @@
 <section id="setupNotice" class="panel setup-notice" hidden>
  <h2>ต้องตั้งค่าฐานข้อมูล Cloudflare D1 ก่อน</h2>
  <p>หน้ารายงานพร้อมใช้งาน แต่ยังไม่มีข้อมูลจากเซิร์ฟเวอร์ หรือยังไม่ได้สร้างตาราง โปรดทำตามคู่มือ <a href="https://github.com/wipawan-oss/kruwi-science/blob/main/DASHBOARD_SETUP.md" target="_blank" rel="noopener noreferrer">DASHBOARD_SETUP.md</a></p>
- <p>การตั้งค่าที่ต้องมี: Binding ชื่อ <code>DB</code>, ตารางจาก <code>DASHBOARD_DATABASE_SETUP.sql</code> สำหรับฐานข้อมูลใหม่ หรือ <code>0002_usage_analytics.sql</code> สำหรับฐานข้อมูลเดิม, และ Secret <code>ADMIN_SETUP_TOKEN</code> สำหรับการสร้างบัญชีครูครั้งแรก</p>
+ <p>การตั้งค่าที่ต้องมี: Binding ชื่อ <code>DB</code>, ตารางจาก <code>DASHBOARD_DATABASE_SETUP.sql</code> สำหรับฐานข้อมูลใหม่ หรือ <code>0002_usage_analytics.sql</code> พร้อม <code>0003_exam_presence.sql</code> สำหรับฐานข้อมูลเดิม, และ Secret <code>ADMIN_SETUP_TOKEN</code> สำหรับการสร้างบัญชีครูครั้งแรก</p>
 </section>
 <section id="dashboard" hidden>
  <div class="toolbar">
@@ -66,6 +66,14 @@
     <button class="btn light" type="button" id="exportBtn">↓ ส่งออก CSV</button>
   </div>
  </div>
+ <section class="live-now" aria-labelledby="liveNowTitle">
+  <div class="live-now-status"><span class="live-dot" aria-hidden="true"></span><span>LIVE O-NET · อัปเดตทุก 30 วินาที</span></div>
+  <div class="live-now-main">
+    <div><h3 id="liveNowTitle">กำลังทำข้อสอบ O-NET ตอนนี้</h3><p>นับแท็บเบราว์เซอร์ที่กำลังเปิดทำข้อสอบและมีการใช้งานใน 2 นาทีล่าสุด</p></div>
+    <div class="live-total"><strong id="onlineExamTabs" aria-live="polite">—</strong><span>แท็บที่กำลังทำข้อสอบ</span></div>
+  </div>
+  <p class="live-caveat">ตัวเลขนี้ไม่ใช่จำนวนตัวบุคคลที่ยืนยันตัวตนแล้ว หากนักเรียนหนึ่งคนเปิดหลายแท็บอาจนับมากกว่าหนึ่ง และแท็บที่ปิดไปอาจยังปรากฏได้อีกไม่เกินประมาณ 2 นาที <span id="onlineUpdated"></span></p>
+ </section>
  <div class="summary-grid" aria-label="สถิติสำคัญ">
    <article class="metric"><span class="metric-icon blue">👁️</span><div class="metric-label">การเข้าชมหน้าเว็บ</div><strong id="metricViews">—</strong><small>ครั้ง (ไม่ใช่จำนวนคนไม่ซ้ำ)</small></article>
    <article class="metric"><span class="metric-icon mint">📘</span><div class="metric-label">เปิดบทเรียน</div><strong id="metricLessons">—</strong><small>ครั้ง</small></article>
@@ -79,7 +87,7 @@
   <section class="panel"><div class="panel-head"><div><h3>หน้าเว็บยอดนิยม</h3><p>นับจากเหตุการณ์การเปิดหน้าเว็บ</p></div><span class="pill">TOP PAGES</span></div><div id="pageRanking" class="ranking"></div><p class="empty-message" id="pagesEmpty" hidden>ยังไม่มีข้อมูลหน้าเว็บยอดนิยม</p></section>
  </div>
  <section class="panel table-panel"><div class="panel-head"><div><h3>การฝึก O-NET แยกปี</h3><p>ดูความสนใจ การส่งข้อสอบ และคะแนนเฉลี่ยของแต่ละชุด</p></div><span class="pill">O-NET ม.3</span></div>
-  <div class="table-scroll"><table><thead><tr><th>ชุดข้อสอบ</th><th>เริ่มทำ</th><th>ส่งข้อสอบ</th><th>สัดส่วนส่งต่อเริ่ม</th><th>คะแนนเฉลี่ย</th></tr></thead><tbody id="examTable"></tbody></table></div>
+  <div class="table-scroll"><table><thead><tr><th>ชุดข้อสอบ</th><th>กำลังทำตอนนี้</th><th>เริ่มทำ</th><th>ส่งข้อสอบ</th><th>สัดส่วนส่งต่อเริ่ม</th><th>คะแนนเฉลี่ย</th></tr></thead><tbody id="examTable"></tbody></table></div>
   <p class="table-note">จำนวนเริ่มทำและส่งข้อสอบเป็นเหตุการณ์จากเบราว์เซอร์ อาจไม่เท่ากับจำนวนผู้ใช้หรือจำนวนครั้งที่เข้าสอบจริง คะแนนเฉลี่ยเป็นคะแนนฝึกที่ยังไม่รับรองโดยครู</p>
  </section>
  <section class="panel table-panel"><div class="panel-head"><div><h3>ภาพรวมคะแนนนักเรียนแยกชั้น</h3><p>จากบัญชีนักเรียนและบันทึกคะแนนใน D1 (ไม่แสดงรายชื่อ)</p></div>
