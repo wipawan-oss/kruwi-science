@@ -35,6 +35,43 @@ async function actor(db,request){
 }
 const profile=a=>({id:a.id,username:a.username,display_name:a.display_name,role:a.role,change_password:!!a.must_change_password,class_id:a.class_id||null,grade:a.grade||null,room:a.room||null,academic_year:a.academic_year||null});
 function validClass(x){return ['ม.1','ม.2','ม.3'].includes(x.grade)&&/^[0-9ก-๙A-Za-z/-]{1,12}$/.test(x.room||'')&&Number.isInteger(Number(x.academic_year))&&Number(x.academic_year)>=2560&&Number(x.academic_year)<=2700}
+/* Teacher-reported exam marks are calculated from canonical practice answer keys on the server.
+   Excluded review questions have null keys and award zero points. */
+const EXAM_KEYS={"onet-2561":[1,1,1,0,null,2,3,null,3,null,2,null,null,null,null,0,3,1,null,2,3,1,0,0,null,1,null,2,null,3,0,2,null,0,1,null,1,null,null,3,[true,true,false],[false,true,true],[false,true,true],[false,true,false],[true,false,false]],"onet-2562":[3,3,1,1,0,3,3,2,2,null,3,0,3,3,1,1,0,1,0,2,0,null,3,3,0,2,3,1,1,1,2,2,3,2,0,null,null,2,null,0,[false,false,true],[true,false,false],[true,false,false],[false,true,false]],"onet-2563":[3,0,1,2,2,2,1,2,1,2,1,3,2,3,3,2,1,0,1,2,1,1,2,3,3,0,1,2,1,1,1,2,1,2,3,1,[false,true,false],[false,true,false],[false,false,false],[false,true,false]],"onet-2565":[2,2,2,3,1,0,3,null,0,null,0,2,0,1,3,0,2,null,1,1,1,2,0,2,null,2,3,null,2,3,1,0,[true,true,true],[true,true,false],[false,false,true]],"onet-practice":[2,0,1,3,0,2,1,2,0,1,2,1,1,2,0,3,1,2,1,0,2,2,2,2,2,0,1,3,0,2,0,1,1,0,0,2,1,2,0,3,1,2,2,0,0,1,2,2]};
+const EXAM_PAGES=new Set(Object.keys(EXAM_KEYS));
+function validStudentName(value){
+ if(typeof value!=='string')return '';
+ const s=value.trim().normalize('NFC').replace(/\s+/g,' ');
+ return s.length>=2&&s.length<=65&&/^[\p{L}\p{M} .'-]+$/u.test(s)?s:'';
+}
+function scoreSubmission(page,answers){
+ const key=EXAM_KEYS[page];
+ if(!key||!Array.isArray(answers))return null;
+ let score=0,total=0;
+ if(page==='onet-practice'){
+  if(![6,8,20].includes(answers.length))return null;
+  const used=new Set();
+  for(const q of answers){
+   if(!q||!Number.isInteger(q.id)||q.id<0||q.id>=key.length||used.has(q.id))return null;
+   if(q.choice!==null&&(!Number.isInteger(q.choice)||q.choice<0||q.choice>3))return null;
+   used.add(q.id);total++;
+   if(q.choice===key[q.id])score++;
+  }
+ }else{
+  if(answers.length!==key.length)return null;
+  for(let i=0;i<key.length;i++){
+   const correct=key[i],answer=answers[i];
+   if(Array.isArray(correct)){
+    if(!Array.isArray(answer)||answer.length!==correct.length||answer.some(x=>x!==null&&typeof x!=='boolean'))return null;
+    correct.forEach((truth,j)=>{total++;if(answer[j]===truth)score++});
+   }else{
+    if(answer!==null&&(!Number.isInteger(answer)||answer<0||answer>3))return null;
+    if(correct!==null){total++;if(answer===correct)score++}
+   }
+  }
+ }
+ return {score,total};
+}
 const scoreValid=x=>['onet','quiz','manual'].includes(x.category)&&clean(x.topic,100).length>0&&Number.isFinite(Number(x.score))&&Number.isFinite(Number(x.max_score))&&Number(x.max_score)>0&&Number(x.max_score)<=1000&&Number(x.score)>=0&&Number(x.score)<=Number(x.max_score);
 export async function onRequest({request,env}){
  const url=new URL(request.url),path=url.pathname.replace(/^\/api\/?/,'').replace(/\/$/,'');
@@ -44,6 +81,37 @@ export async function onRequest({request,env}){
  if(method==='POST'&&!securePost(request))return fail('ไม่อนุญาตคำขอข้ามเว็บไซต์',403);
  const db=env.DB;
  try{
+  // A self-declared exam name is not proof of student identity.
+  if(method==='POST'&&path==='exam-register'){
+   if(!(request.headers.get('content-type')||'').includes('application/json'))return fail('กรุณาส่ง JSON',415);
+   const v=await jsonBody(request);
+   const first=validStudentName(v.first_name),last=validStudentName(v.last_name);
+   const page=clean(v.exam_key,32),mode=clean(v.mode,20);
+   const grade=clean(v.grade,8),room=clean(v.room,10);
+   if(!first||!last)return fail('กรุณากรอกชื่อและนามสกุลจริงให้ถูกต้อง');
+   if(!EXAM_PAGES.has(page)||!['practice','mock'].includes(mode))return fail('ชุดข้อสอบหรือรูปแบบไม่ถูกต้อง');
+   if(!['','ม.1','ม.2','ม.3'].includes(grade)||!/^[ก-๙0-9A-Za-z/-]{0,10}$/.test(room))return fail('ชั้นหรือห้องไม่ถูกต้อง');
+   const token=randomHex(24),hash=await digest(token);
+   const inserted=await db.prepare("INSERT INTO exam_attempts(token_hash,first_name,last_name,grade,room,exam_key,mode,status,started_at) VALUES(?,?,?,?,?,?,?,'started',?)")
+    .bind(hash,first,last,grade,room,page,mode,now()).run();
+   return data({ok:true,attempt_id:inserted.meta.last_row_id,token,first_name:first,last_name:last},201);
+  }
+  if(method==='POST'&&path==='exam-submit'){
+   if(!(request.headers.get('content-type')||'').includes('application/json'))return fail('กรุณาส่ง JSON',415);
+   const v=await jsonBody(request),token=v.token;
+   if(typeof token!=='string'||!/^[0-9a-f]{48}$/.test(token))return fail('ไม่พบรหัสลงชื่อเข้าสอบ',400);
+   const hash=await digest(token);
+   const a=await db.prepare('SELECT id,exam_key,status,score,max_score,started_at FROM exam_attempts WHERE token_hash=?').bind(hash).first();
+   if(!a)return fail('ไม่พบรายการลงชื่อเข้าสอบ กรุณาลงชื่อเริ่มใหม่',404);
+   if(a.status==='submitted')return data({ok:true,already_saved:true,score:a.score,total:a.max_score,attempt_id:a.id});
+   if(a.started_at<now()-86400)return fail('การลงชื่อหมดอายุ กรุณาเริ่มทำข้อสอบใหม่',410);
+   const result=scoreSubmission(a.exam_key,v.answers);
+   if(!result||result.total<1)return fail('คำตอบหรือจำนวนข้อไม่ตรงกับชุดข้อสอบ',400);
+   const updated=await db.prepare("UPDATE exam_attempts SET status='submitted',score=?,max_score=?,submitted_at=? WHERE id=? AND status='started'")
+    .bind(result.score,result.total,now(),a.id).run();
+   if(!updated.meta.changes){const latest=await db.prepare('SELECT score,max_score FROM exam_attempts WHERE id=?').bind(a.id).first();return data({ok:true,already_saved:true,score:latest.score,total:latest.max_score,attempt_id:a.id})}
+   return data({ok:true,score:result.score,total:result.total,attempt_id:a.id});
+  }
   // Aggregate-only analytics: no visitor IDs, IPs, cookies or student identifiers are stored.
   if(method==='POST'&&path==='analytics-event'){
    if(!(request.headers.get('content-type')||'').includes('application/json'))return fail('JSON required',415);
@@ -142,6 +210,20 @@ export async function onRequest({request,env}){
    return fail('นักเรียนไม่มีสิทธิ์เข้าถึงข้อมูลของผู้อื่น',403);
   }
   if(me.role!=='teacher')return fail('ไม่อนุญาต',403);
+  if(method==='GET'&&path==='exam-student-results'){
+   const requested=Number(url.searchParams.get('days')||30);
+   const days=[0,7,30,90,365].includes(requested)?requested:30;
+   const cutoff=days?now()-days*86400:0;
+   const rows=await db.prepare('SELECT id,first_name,last_name,grade,room,exam_key,mode,status,score,max_score,started_at,submitted_at FROM exam_attempts WHERE started_at>=? ORDER BY started_at DESC LIMIT 2000').bind(cutoff).all();
+   return data({days,rows:rows.results,limited:rows.results.length===2000,note:'ชื่อและนามสกุลนักเรียนเป็นข้อมูลที่นักเรียนกรอกเอง ยังไม่ใช่การยืนยันตัวตน'});
+  }
+  if(method==='POST'&&path==='exam-delete-result'){
+   const v=await jsonBody(request),id=Number(v.id);
+   if(!Number.isInteger(id)||id<=0||v.confirm!==true)return fail('กรุณาระบุรายการและยืนยันการลบ');
+   await db.prepare('DELETE FROM exam_attempts WHERE id=?').bind(id).run();
+   return data({ok:true});
+  }
+
   if(method==='GET'&&path==='online-now'){
    const active=await db.prepare("SELECT page,COUNT(*) AS active FROM exam_presence WHERE last_seen>=? GROUP BY page ORDER BY page").bind(now()-120).all();
    const byExam=active.results.map(x=>({page:x.page,active:Number(x.active)}));
