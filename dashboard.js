@@ -5,6 +5,7 @@
  const labelPages = {'home':'หน้าแรก / บทเรียน','onet-practice':'คลังโจทย์ O-NET','onet-2561':'O-NET ปี 2561','onet-2562':'O-NET ปี 2562','onet-2563':'O-NET ปี 2563','onet-2565':'O-NET ปี 2565','teacher-tools':'เครื่องมือครู','p2-science':'วิทยาศาสตร์ ป.2'};
  const examKeys = ['onet-practice','onet-2561','onet-2562','onet-2563','onet-2565'];
  let signedIn = false, setupMode = false, latest = null;
+ let studentRoster=[],rosterReady=false,rosterLimited=false;
  const n = value => Number(value) || 0;
  const integer = value => n(value).toLocaleString('th-TH',{maximumFractionDigits:0});
  const percentText = value => Number.isFinite(Number(value)) ? Number(value).toLocaleString('th-TH',{maximumFractionDigits:1})+'%' : '—';
@@ -72,6 +73,92 @@
      await loadDashboard();
    }catch(e){error.textContent=e.message;error.hidden=false;message('ยังไม่สามารถเปิดแดชบอร์ด: '+e.message,'error')}
    finally{submit.disabled=false}
+ }
+
+ // Private student roster; self-declared names are not verified school accounts.
+ function studentName(r){return [r.first_name,r.last_name].filter(Boolean).join(' ')}
+ function studentGroupKey(r){
+   return [r.exam_key,r.grade||'',r.room||'',(r.first_name||'').trim().toLocaleLowerCase('th-TH'),(r.last_name||'').trim().toLocaleLowerCase('th-TH')].join('|');
+ }
+ function studentTime(t){
+   if(!Number.isFinite(Number(t))||Number(t)<=0)return '—';
+   return new Date(Number(t)*1000).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'});
+ }
+ function rosterItems(){
+   const exam=$('studentExamFilter').value;
+   const status=$('studentStatusFilter').value;
+   const textSearch=$('studentNameSearch').value.trim().toLocaleLowerCase('th-TH');
+   let rows=studentRoster.filter(r=>(exam==='all'||r.exam_key===exam)&&(!textSearch||[studentName(r),r.grade,r.room].join(' ').toLocaleLowerCase('th-TH').includes(textSearch)));
+   const grouped=new Map();
+   for(const r of rows){
+     const k=studentGroupKey(r),old=grouped.get(k);
+     if(!old||(old.status==='started'&&r.status==='submitted'))grouped.set(k,r);
+   }
+   const counts=[...grouped.values()];
+   $('studentsSubmittedCount').textContent=integer(counts.filter(r=>r.status==='submitted').length);
+   $('studentsPendingCount').textContent=integer(counts.filter(r=>r.status!=='submitted').length);
+   $('studentsAttemptCount').textContent=integer(rows.length);
+   if($('studentAttemptFilter').value==='latest')rows=counts;
+   if(status!=='all')rows=rows.filter(r=>r.status===status);
+   return rows;
+ }
+ function showStudentRoster(){
+   if(!rosterReady)return;
+   const rows=rosterItems(),body=$('studentResultRows');body.replaceChildren();
+   if(!rows.length){
+     const tr=create('tr'),td=create('td','','ยังไม่พบรายชื่อนักเรียนตามตัวกรอง');td.colSpan=9;tr.append(td);body.append(tr);return;
+   }
+   for(const r of rows){
+     const tr=create('tr'),name=create('td','',studentName(r)),room=create('td','',r.grade?(r.grade+(r.room?'/'+r.room:'')):'—');
+     const exam=create('td','',labelPages[r.exam_key]||r.exam_key);
+     const mode=create('td','',r.mode==='mock'?'จับเวลา':'ฝึก');
+     const status=create('td'),tag=create('span','submission-status '+r.status,r.status==='submitted'?'✅ ส่งแล้ว':'⌛ ยังไม่ส่ง');
+     status.append(tag);
+     const score=create('td',r.status==='submitted'?'student-score':'',r.status==='submitted'?integer(r.score)+' / '+integer(r.max_score):'—');
+     const percentage=create('td','',r.status==='submitted'&&Number(r.max_score)>0?percentText(100*n(r.score)/n(r.max_score)):'—');
+     const time=create('td','',studentTime(r.submitted_at||r.started_at));
+     const manage=create('td'),button=create('button','student-delete','ลบ');
+     button.type='button';button.dataset.removeId=String(r.id);button.setAttribute('aria-label','ลบข้อมูลการสอบของ '+studentName(r));
+     manage.append(button);tr.append(name,room,exam,mode,status,score,percentage,time,manage);body.append(tr);
+   }
+ }
+ async function loadStudentRoster(){
+   if(!signedIn)return;
+   $('studentRosterStatus').textContent='กำลังโหลดรายชื่อและคะแนนนักเรียน…';
+   const days=$('studentPeriodFilter').value;
+   try{
+     const data=await request('exam-student-results?days='+encodeURIComponent(days));
+     studentRoster=Array.isArray(data.rows)?data.rows:[];rosterReady=true;rosterLimited=!!data.limited;
+     $('studentRosterStatus').textContent='แสดง '+integer(studentRoster.length)+' รายการจากฐานข้อมูล'+(rosterLimited?' (มีมากกว่า 2,000 รายการ แสดงเฉพาะล่าสุด)': ' · อัปเดตเมื่อกดรีเฟรชหรือทุก 60 วินาที');
+     showStudentRoster();
+   }catch(e){
+     studentRoster=[];rosterReady=false;
+     $('studentRosterStatus').textContent='ยังโหลดรายชื่อนักเรียนไม่ได้: '+e.message+' · ตรวจสอบว่าได้รัน migrations/0004_student_exam_submissions.sql ใน Cloudflare D1 แล้ว';
+     const body=$('studentResultRows');body.replaceChildren();
+     const tr=create('tr'),td=create('td','','ยังไม่ได้เชื่อมตารางผลสอบนักเรียน');td.colSpan=9;tr.append(td);body.append(tr);
+   }
+ }
+ async function deleteStudentRow(id){
+   const row=studentRoster.find(r=>r.id===id);
+   if(!row||!window.confirm('ลบข้อมูลการส่งข้อสอบของ '+studentName(row)+' ชุด '+(labelPages[row.exam_key]||row.exam_key)+' ใช่หรือไม่? การลบย้อนกลับไม่ได้'))return;
+   try{
+     await post('exam-delete-result',{id,confirm:true});
+     await loadStudentRoster();
+   }catch(e){window.alert('ไม่สามารถลบรายการนี้ได้: '+e.message)}
+ }
+ function exportStudentRoster(){
+   if(!rosterReady||!studentRoster.length){window.alert('ยังไม่มีข้อมูลรายชื่อสำหรับดาวน์โหลด');return}
+   const rows=rosterItems(),headers=['ชื่อ','นามสกุล','ชั้น','ห้อง','ชุดข้อสอบ','โหมด','สถานะ','คะแนน','คะแนนเต็ม','เปอร์เซ็นต์','เริ่มสอบ (เวลาไทย)','ส่งข้อสอบ (เวลาไทย)'];
+   const values=[headers,...rows.map(r=>[
+     r.first_name,r.last_name,r.grade||'',r.room||'',labelPages[r.exam_key]||r.exam_key,
+     r.mode==='mock'?'จับเวลา':'ฝึก',r.status==='submitted'?'ส่งแล้ว':'ยังไม่ส่ง',
+     r.score??'',r.max_score??'',r.status==='submitted'&&n(r.max_score)>0?Math.round(100*n(r.score)/n(r.max_score)):'',
+     studentTime(r.started_at),studentTime(r.submitted_at)
+   ])];
+   const body='\uFEFF'+values.map(row=>row.map(csvEscape).join(',')).join('\r\n');
+   const url=URL.createObjectURL(new Blob([body],{type:'text/csv;charset=utf-8'}));
+   const link=create('a');link.href=url;link.download='kruwi-onet-students-'+new Date().toISOString().slice(0,10)+'.csv';
+   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  }
  function renderOnline(data){
    const count=Number(data.online_exam_tabs);
@@ -192,6 +279,7 @@
  function render(data){
    latest=data;
    setMetrics(data);renderOnline(data);chart(data);pages(data);exams(data);classes(data);
+   if(rosterReady)showStudentRoster();
    $('authPanel').hidden=true;$('setupNotice').hidden=true;$('dashboard').hidden=false;$('logoutBtn').hidden=false;
    message('เชื่อมต่อฐานข้อมูลแล้ว · แสดงข้อมูลที่บันทึกจริงตั้งแต่เปิดระบบ','ok');
  }
@@ -199,7 +287,7 @@
    if(!signedIn)return;
    const days=$('daysSelect').value;
    message('กำลังโหลดรายงาน '+days+' วัน…');
-   try {const report=await request('analytics-report?days='+encodeURIComponent(days));render(report)}
+   try {const report=await request('analytics-report?days='+encodeURIComponent(days));render(report);await loadStudentRoster()}
    catch(e) {
      if(e.status===401||e.status===403){showLogin();message('กรุณาเข้าสู่ระบบบัญชีครูอีกครั้ง','error')}
      else showSetup(e.message+' · ตรวจสอบการสร้างตาราง 0002_usage_analytics.sql และ 0003_exam_presence.sql');
@@ -207,7 +295,7 @@
  }
  async function logout(){
    try{await post('logout',{})}catch{}
-   signedIn=false;
+   signedIn=false;studentRoster=[];rosterReady=false;
    showLogin(false);message('ออกจากระบบแล้ว');
  }
  const csvEscape=value=>{
@@ -228,6 +316,11 @@
    link.href=url;link.download='kruwi-usage-'+latest.from_day+'-'+latest.to_day+'.csv';
    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  }
+ $('studentPeriodFilter').addEventListener('change',loadStudentRoster);
+ ['studentNameSearch','studentExamFilter','studentStatusFilter','studentAttemptFilter'].forEach(id=>$(id).addEventListener('input',showStudentRoster));
+ $('studentResultRows').addEventListener('click',event=>{const b=event.target.closest('[data-remove-id]');if(b)deleteStudentRow(Number(b.dataset.removeId))});
+ $('studentExportBtn').addEventListener('click',exportStudentRoster);
+ setInterval(()=>{if(signedIn&&!document.hidden)loadStudentRoster()},60000);
  $('authForm').addEventListener('submit',login);
  $('daysSelect').addEventListener('change',loadDashboard);
  $('gradeSelect').addEventListener('change',()=>{if(latest)classes(latest)});
