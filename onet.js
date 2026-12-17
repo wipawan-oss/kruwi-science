@@ -36,6 +36,7 @@ function restoreSession(){
   if(!data||data.level!=='m3'||!['practice','mock'].includes(data.mode)||!Array.isArray(data.questions)||data.questions.length<1||data.questions.length>48||!Array.isArray(data.answers)||data.answers.length!==data.questions.length||!Number.isInteger(data.index)||data.index<0||data.index>=data.questions.length||!Number.isFinite(data.started)||data.questions.some(q=>!q||!Array.isArray(q.options)||q.options.length!==4||!Number.isInteger(q.correct)||q.correct<0||q.correct>3||!Object.hasOwn(META,q.topic))){clearSession();return false}
   if(data.answers.some(v=>v!==null&&(!Number.isInteger(v)||v<0||v>3))){clearSession();return false}
   session=data;config.mode=data.mode;config.topic=data.topic;
+  window.KruWiExamPresence?.start();
   window.KruWiUsage?.track('exam_start');
  $('#onetSetup').hidden=true;$('#onetTest').hidden=false;$('#onetResult').hidden=true;
   if(data.mode==='mock'&&(!Number.isFinite(data.deadline)||data.deadline<=Date.now())){finishTest(true);return true}
@@ -101,6 +102,7 @@ function startTest(){
  const questions=pickQuestions();
  if(!questions.length){window.alert('ยังไม่มีโจทย์ในสาระนี้ กรุณาเลือกสาระอื่น');return}
  const now=Date.now();session={level:'m3',mode:config.mode,topic:config.mode==='mock'?'all':config.topic,questions,answers:Array(questions.length).fill(null),index:0,started:now,deadline:config.mode==='mock'?now+EXAM_CONFIG.mockMinutes*60*1000:null};
+ window.KruWiExamPresence?.start();
  $('#onetSetup').hidden=true;$('#onetTest').hidden=false;$('#onetResult').hidden=true;
  saveSession();renderQuestion();
  if(session.mode==='mock'){tick();timerID=setInterval(tick,1000)}
@@ -153,6 +155,7 @@ function changeQuestion(offset){
 }
 function finishTest(expired){
  if(!session)return;
+ window.KruWiExamPresence?.stop();
  const s=session;stopTimer();session=null;clearSession();
  let correct=0;const perTopic=Object.fromEntries(allTopics.map(t=>[t,{correct:0,total:0}]));
  s.questions.forEach((q,i)=>{perTopic[q.topic].total++;if(s.answers[i]===q.correct){correct++;perTopic[q.topic].correct++}});
@@ -176,6 +179,7 @@ function showResult(record,expired=false){
  renderStats();$('#onetResult').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function resetTest(){
+ window.KruWiExamPresence?.stop();
  stopTimer();session=null;clearSession();
  $('#onetSetup').hidden=false;$('#onetTest').hidden=true;$('#onetResult').hidden=true;
  selectSetting('mode',config.mode);
